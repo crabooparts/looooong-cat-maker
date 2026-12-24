@@ -375,6 +375,7 @@
         };
       }
 
+      // 有機的な不定形ブチ（地図・雲形の多周波極座標ノイズスプライン曲線）
       function traceOrganicBlob(targetCtx, cx, cy, rx, ry, rotation, seed, irregularity = 0.42) {
         const r = seededRand(seed);
         const numPts = 14;
@@ -684,14 +685,14 @@
       }
 
       // -------------------------------------------------------------
-      // 1. 描いている最中の超軽量1本線描画
+      // 1. 描いている最中の超軽量1本線描画（しろねこ・ミケも濃いインクで視認性確保）
       // -------------------------------------------------------------
       function drawRawDraftLine(points) {
         if (points.length === 0) return;
 
         const theme = getPatternTheme(currentPattern);
         ctx.save();
-        ctx.strokeStyle = theme.id === 'white' ? DRAFT_INK : theme.baseColor;
+        ctx.strokeStyle = (theme.id === 'white' || theme.id === 'calico') ? DRAFT_INK : theme.baseColor;
         ctx.lineWidth = strokeWidth;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -714,7 +715,7 @@
       }
 
       // -------------------------------------------------------------
-      // 2. パス整形・鋭角緩和・等間隔リサンプリング＋背中側自動判定
+      // 2. パス整形・等間隔リサンプリング＋鋭角平滑化＋背中側自動判定
       // -------------------------------------------------------------
       function buildSmoothSpine(points) {
         if (!points || points.length === 0) return [];
@@ -724,7 +725,7 @@
           const prev = filtered[filtered.length - 1];
           const dx = points[i].x - prev.x;
           const dy = points[i].y - prev.y;
-          if (dx * dx + dy * dy >= 6) {
+          if (dx * dx + dy * dy >= 8) {
             filtered.push(points[i]);
           }
         }
@@ -751,6 +752,34 @@
             { x: (p0.x + p1.x) * 0.5, y: (p0.y + p1.y) * 0.5 },
             p1
           ];
+        }
+
+        // 鋭角（急な折り返し頂点）を事前に面取りして極端な尖りを緩和
+        if (filtered.length >= 3) {
+          const softened = [filtered[0]];
+          for (let i = 1; i < filtered.length - 1; i++) {
+            const p0 = filtered[i - 1];
+            const p1 = filtered[i];
+            const p2 = filtered[i + 1];
+            const v1x = p1.x - p0.x;
+            const v1y = p1.y - p0.y;
+            const v2x = p2.x - p1.x;
+            const v2y = p2.y - p1.y;
+            const l1 = Math.hypot(v1x, v1y);
+            const l2 = Math.hypot(v2x, v2y);
+            if (l1 > 0.1 && l2 > 0.1) {
+              const cosA = (v1x * v2x + v1y * v2y) / (l1 * l2);
+              if (cosA < 0.25) {
+                softened.push({ x: p1.x - (v1x / l1) * Math.min(l1 * 0.45, 10), y: p1.y - (v1y / l1) * Math.min(l1 * 0.45, 10) });
+                softened.push({ x: p1.x * 0.5 + (p0.x + p2.x) * 0.25, y: p1.y * 0.5 + (p0.y + p2.y) * 0.25 });
+                softened.push({ x: p1.x + (v2x / l2) * Math.min(l2 * 0.45, 10), y: p1.y + (v2y / l2) * Math.min(l2 * 0.45, 10) });
+                continue;
+              }
+            }
+            softened.push(p1);
+          }
+          softened.push(filtered[filtered.length - 1]);
+          filtered = softened;
         }
 
         // Chaikinコーナーカット（5回反復で滑らかな曲線中心線）
@@ -816,23 +845,24 @@
           });
         }
 
-        // ガウシアン平滑化で急な折れ目の尖りを緩和
+        // ガウシアン平滑化パス（端点を固定して曲率の急変を除去）
         for (let pass = 0; pass < 3; pass++) {
           const copy = resampled.map(p => ({ x: p.x, y: p.y }));
           for (let i = 2; i < resampled.length - 2; i++) {
-            resampled[i].x =
-              copy[i - 2].x * 0.1 +
-              copy[i - 1].x * 0.25 +
-              copy[i].x * 0.3 +
-              copy[i + 1].x * 0.25 +
-              copy[i + 2].x * 0.1;
-            resampled[i].y =
-              copy[i - 2].y * 0.1 +
-              copy[i - 1].y * 0.25 +
-              copy[i].y * 0.3 +
-              copy[i + 1].y * 0.25 +
-              copy[i + 2].y * 0.1;
+            resampled[i].x = copy[i - 2].x * 0.1 + copy[i - 1].x * 0.24 + copy[i].x * 0.32 + copy[i + 1].x * 0.24 + copy[i + 2].x * 0.1;
+            resampled[i].y = copy[i - 2].y * 0.1 + copy[i - 1].y * 0.24 + copy[i].y * 0.32 + copy[i + 1].y * 0.24 + copy[i + 2].y * 0.1;
           }
+        }
+
+        // 距離を再計算
+        let newTotal = 0;
+        resampled[0].dist = 0;
+        for (let i = 1; i < resampled.length; i++) {
+          newTotal += Math.hypot(resampled[i].x - resampled[i - 1].x, resampled[i].y - resampled[i - 1].y);
+          resampled[i].dist = newTotal;
+        }
+        for (let i = 0; i < resampled.length; i++) {
+          resampled[i].totalLen = newTotal;
         }
 
         const win = 4;
@@ -1021,19 +1051,21 @@
       }
 
       // -------------------------------------------------------------
-      // 4. 後ろ足（S字カーブの太もも＋足先・お尻寄り配置）
+      // 4. 後ろ足（2本：お尻側に寄せ、両方とも胴体の後ろレイヤーで描画）
       // -------------------------------------------------------------
-      function drawReferenceHindLeg(targetCtx, spine, bodyR, strokeW, theme, seed, isBackLeg = false) {
+      function drawReferenceHindLeg(targetCtx, spine, bodyR, strokeW, theme, seed, isFarSide = false) {
         const n = spine.length;
         const baseIdx = Math.max(0, n - 3);
-        const legIdx = isBackLeg ? Math.max(0, baseIdx - 2) : baseIdx;
+        const legIdx = isFarSide ? Math.max(0, baseIdx - 2) : baseIdx;
         const pt = spine[legIdx];
         const s = bodyR / 24;
-        const rand = seededRand(seed + (isBackLeg ? 181 : 79));
-
+        const rand = seededRand(seed + (isFarSide ? 89 : 79));
         const faceDir = spine[0].dorsalSign === 1 ? -1 : 1;
-        const attachX = pt.x + (isBackLeg ? 8.5 * s * faceDir : 0);
-        const attachY = pt.y + bodyR * (isBackLeg ? 0.44 : 0.56);
+
+        const pairShiftX = isFarSide ? (-8.5 * s * faceDir) : 0;
+        const pairShiftY = isFarSide ? (-3.5 * s) : 0;
+        const attachX = pt.x + pairShiftX;
+        const attachY = pt.y + bodyR * 0.56 + pairShiftY;
 
         const hasWhiteSock =
           theme.id === 'calico' ||
@@ -1042,7 +1074,7 @@
 
         targetCtx.save();
         targetCtx.translate(attachX, attachY);
-        targetCtx.scale(s * faceDir, s);
+        targetCtx.scale(s * faceDir * (isFarSide ? 0.94 : 1), s * (isFarSide ? 0.94 : 1));
 
         function traceHindLegPath() {
           targetCtx.beginPath();
@@ -1102,19 +1134,21 @@
       }
 
       // -------------------------------------------------------------
-      // 5. 前足（真っ直ぐ下りて足先・向こう側と手前側の2本対応）
+      // 5. 前足（2本：向こう側は胴体の後ろレイヤー、手前側は胴体の前レイヤー）
       // -------------------------------------------------------------
-      function drawReferenceFrontLeg(targetCtx, spine, bodyR, strokeW, theme, seed, isBackLeg = false) {
+      function drawReferenceFrontLeg(targetCtx, spine, bodyR, strokeW, theme, seed, isFarSide = false) {
         const n = spine.length;
         const baseIdx = Math.min(n - 1, 5);
-        const legIdx = isBackLeg ? Math.max(0, baseIdx - 2) : baseIdx;
+        const legIdx = isFarSide ? Math.max(0, baseIdx - 2) : baseIdx;
         const pt = spine[legIdx];
         const s = bodyR / 24;
-        const rand = seededRand(seed + (isBackLeg ? 157 : 41));
-
+        const rand = seededRand(seed + (isFarSide ? 53 : 41));
         const faceDir = spine[0].dorsalSign === 1 ? -1 : 1;
-        const attachX = pt.x - (isBackLeg ? 9.5 * s * faceDir : 0);
-        const attachY = pt.y + bodyR * (isBackLeg ? 0.42 : 0.54);
+
+        const pairShiftX = isFarSide ? (-9.5 * s * faceDir) : 0;
+        const pairShiftY = isFarSide ? (-3.5 * s) : 0;
+        const attachX = pt.x + pairShiftX;
+        const attachY = pt.y + bodyR * 0.54 + pairShiftY;
 
         const hasWhiteSock =
           theme.id === 'calico' ||
@@ -1123,7 +1157,7 @@
 
         targetCtx.save();
         targetCtx.translate(attachX, attachY);
-        targetCtx.scale(s * faceDir, s);
+        targetCtx.scale(s * faceDir * (isFarSide ? 0.94 : 1), s * (isFarSide ? 0.94 : 1));
 
         function traceFrontLegPath() {
           targetCtx.beginPath();
@@ -1183,124 +1217,126 @@
       }
 
       // -------------------------------------------------------------
-      // 6. 急カーブ内側折り返し除去＋ベジェ曲線接続のシームレス胴体
+      // 6. 自己交差のみを検出して連続ポリゴンで描画するシームレス胴体
       // -------------------------------------------------------------
-      function untangleEdgeLoop(pts, spine, bodyR) {
-        const n = pts.length;
-        if (n < 5) return pts;
-
-        let res = pts.map(p => ({ x: p.x, y: p.y }));
-        const maxRadius = bodyR * 1.12;
-
-        for (let iter = 0; iter < 4; iter++) {
-          let changed = false;
-          for (let i = 1; i < n - 1; i++) {
-            const tx = spine[i + 1].x - spine[i - 1].x;
-            const ty = spine[i + 1].y - spine[i - 1].y;
-            const ex = res[i + 1].x - res[i - 1].x;
-            const ey = res[i + 1].y - res[i - 1].y;
-
-            if (tx * ex + ty * ey < 0) {
-              const w0 = Math.max(0, i - 3);
-              const w1 = Math.min(n - 1, i + 3);
-              const anchorX = (res[w0].x + res[w1].x) * 0.5;
-              const anchorY = (res[w0].y + res[w1].y) * 0.5;
-              res[i].x = res[i].x * 0.4 + anchorX * 0.6;
-              res[i].y = res[i].y * 0.4 + anchorY * 0.6;
-              changed = true;
-            }
-          }
-          if (!changed) break;
-        }
-
-        for (let pass = 0; pass < 2; pass++) {
-          const copy = res.map(p => ({ x: p.x, y: p.y }));
-          for (let i = 1; i < n - 1; i++) {
-            let sx = copy[i - 1].x * 0.25 + copy[i].x * 0.5 + copy[i + 1].x * 0.25;
-            let sy = copy[i - 1].y * 0.25 + copy[i].y * 0.5 + copy[i + 1].y * 0.25;
-            const dx = sx - spine[i].x;
-            const dy = sy - spine[i].y;
-            const dist = Math.hypot(dx, dy);
-            if (dist > maxRadius) {
-              sx = spine[i].x + (dx / dist) * maxRadius;
-              sy = spine[i].y + (dy / dist) * maxRadius;
-            }
-            res[i].x = sx;
-            res[i].y = sy;
-          }
-        }
-
-        return res;
-      }
-
-      function traceSmoothChain(targetCtx, pts, startIdx, endIdx, reverse = false) {
-        if (!reverse) {
-          targetCtx.lineTo(pts[startIdx].x, pts[startIdx].y);
-          if (endIdx - startIdx === 1) {
-            targetCtx.lineTo(pts[endIdx].x, pts[endIdx].y);
-            return;
-          }
-          for (let i = startIdx + 1; i < endIdx; i++) {
-            const mx = (pts[i].x + pts[i + 1].x) * 0.5;
-            const my = (pts[i].y + pts[i + 1].y) * 0.5;
-            targetCtx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
-          }
-          targetCtx.lineTo(pts[endIdx].x, pts[endIdx].y);
-        } else {
-          targetCtx.lineTo(pts[endIdx].x, pts[endIdx].y);
-          if (endIdx - startIdx === 1) {
-            targetCtx.lineTo(pts[startIdx].x, pts[startIdx].y);
-            return;
-          }
-          for (let i = endIdx - 1; i > startIdx; i--) {
-            const mx = (pts[i].x + pts[i - 1].x) * 0.5;
-            const my = (pts[i].y + pts[i - 1].y) * 0.5;
-            targetCtx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
-          }
-          targetCtx.lineTo(pts[startIdx].x, pts[startIdx].y);
-        }
-      }
-
-      // 自己交差・近接折り返し区間をすべて検出し、重なり順(Zオーダー)が逆転しない分割点を生成
       function findTrueIntersectionSplitIndices(spine, bodyR) {
         const n = spine.length;
-        if (n < 12) return [];
+        if (n < 20) return [];
 
-        const minSep = Math.max(5, Math.ceil((bodyR * 1.2) / 3.0));
-        const threshold = bodyR * 2.15;
+        const minSep = Math.max(12, Math.ceil((bodyR * 2.4) / 3.0));
+        const threshold = bodyR * 1.45;
         const thresholdSq = threshold * threshold;
 
-        const splits = [];
+        const crossings = [];
         for (let i = 0; i < n - minSep; i++) {
-          let bestJ = -1;
-          let bestDSq = thresholdSq;
           for (let j = i + minSep; j < n; j++) {
             const dx = spine[i].x - spine[j].x;
             const dy = spine[i].y - spine[j].y;
             const dSq = dx * dx + dy * dy;
-            if (dSq < bestDSq) {
-              bestDSq = dSq;
-              bestJ = j;
-            }
-          }
-          if (bestJ !== -1) {
-            const mid = Math.floor((i + bestJ) * 0.5);
-            if (mid > 2 && mid < n - 3) {
-              splits.push(mid);
+            if (dSq < thresholdSq) {
+              crossings.push({ i, j, dSq });
             }
           }
         }
 
-        if (splits.length === 0) return [];
+        if (crossings.length === 0) return [];
+
+        const clusters = [];
+        const clusterSpan = Math.max(10, Math.ceil((bodyR * 2.0) / 3.0));
+        for (let k = 0; k < crossings.length; k++) {
+          const c = crossings[k];
+          let merged = false;
+          for (let m = 0; m < clusters.length; m++) {
+            const cl = clusters[m];
+            if (Math.abs(c.i - cl.i) < clusterSpan && Math.abs(c.j - cl.j) < clusterSpan) {
+              if (c.dSq < cl.dSq) {
+                cl.i = c.i;
+                cl.j = c.j;
+                cl.dSq = c.dSq;
+              }
+              merged = true;
+              break;
+            }
+          }
+          if (!merged) {
+            clusters.push({ i: c.i, j: c.j, dSq: c.dSq });
+          }
+        }
+
+        const splits = [];
+        for (let m = 0; m < clusters.length; m++) {
+          const mid = Math.floor((clusters[m].i + clusters[m].j) * 0.5);
+          if (mid > 4 && mid < n - 5) {
+            splits.push(mid);
+          }
+        }
 
         splits.sort((a, b) => a - b);
-        const uniqueSplits = [splits[0]];
-        for (let k = 1; k < splits.length; k++) {
-          if (splits[k] - uniqueSplits[uniqueSplits.length - 1] >= 4) {
+        const uniqueSplits = [];
+        for (let k = 0; k < splits.length; k++) {
+          if (uniqueSplits.length === 0 || splits[k] - uniqueSplits[uniqueSplits.length - 1] > 8) {
             uniqueSplits.push(splits[k]);
           }
         }
         return uniqueSplits;
+      }
+
+      // 急カーブ内側輪郭の逆行（ボウタイ現象）を検出して滑らかに展開するヘルパー
+      function untangleEdgeLoop(edgePts, spine) {
+        const n = edgePts.length;
+        if (n < 5) return;
+
+        for (let iter = 0; iter < 5; iter++) {
+          let adjusted = false;
+          for (let i = 1; i < n - 1; i++) {
+            const tx = spine[i + 1].x - spine[i - 1].x;
+            const ty = spine[i + 1].y - spine[i - 1].y;
+            const tLen = Math.hypot(tx, ty);
+            if (tLen < 0.01) continue;
+
+            const ex = edgePts[i + 1].x - edgePts[i - 1].x;
+            const ey = edgePts[i + 1].y - edgePts[i - 1].y;
+            const dot = (tx * ex + ty * ey) / tLen;
+
+            if (dot < 0.2) {
+              edgePts[i].x = edgePts[i - 1].x * 0.35 + edgePts[i].x * 0.3 + edgePts[i + 1].x * 0.35;
+              edgePts[i].y = edgePts[i - 1].y * 0.35 + edgePts[i].y * 0.3 + edgePts[i + 1].y * 0.35;
+              adjusted = true;
+            }
+          }
+          if (!adjusted) break;
+        }
+
+        const copy = edgePts.map(p => ({ x: p.x, y: p.y }));
+        for (let i = 1; i < n - 1; i++) {
+          edgePts[i].x = copy[i - 1].x * 0.2 + copy[i].x * 0.6 + copy[i + 1].x * 0.2;
+          edgePts[i].y = copy[i - 1].y * 0.2 + copy[i].y * 0.6 + copy[i + 1].y * 0.2;
+        }
+      }
+
+      // 点列を中点二次ベジェ曲線で滑らかになぞるヘルパー
+      function traceSmoothChain(targetCtx, pts, startIdx, endIdx, reverse = false) {
+        if (!reverse) {
+          if (endIdx <= startIdx) return;
+          for (let i = startIdx + 1; i < endIdx; i++) {
+            const curr = pts[i];
+            const next = pts[i + 1];
+            const mx = (curr.x + next.x) * 0.5;
+            const my = (curr.y + next.y) * 0.5;
+            targetCtx.quadraticCurveTo(curr.x, curr.y, mx, my);
+          }
+          targetCtx.lineTo(pts[endIdx].x, pts[endIdx].y);
+        } else {
+          if (startIdx <= endIdx) return;
+          for (let i = startIdx - 1; i > endIdx; i--) {
+            const curr = pts[i];
+            const next = pts[i - 1];
+            const mx = (curr.x + next.x) * 0.5;
+            const my = (curr.y + next.y) * 0.5;
+            targetCtx.quadraticCurveTo(curr.x, curr.y, mx, my);
+          }
+          targetCtx.lineTo(pts[endIdx].x, pts[endIdx].y);
+        }
       }
 
       function drawContinuousRibbonBody(targetCtx, spine, bodyR, strokeW, theme, seed) {
@@ -1312,9 +1348,11 @@
         const dSign = spine[0].dorsalSign;
         const vSign = -dSign;
 
-        const rawLeftPts = new Array(n);
-        const rawRightPts = new Array(n);
+        const leftPts = new Array(n);
+        const rightPts = new Array(n);
         const radii = new Array(n);
+        const rawLeftR = new Array(n);
+        const rawRightR = new Array(n);
 
         for (let i = 0; i < n; i++) {
           const dist = spine[i].dist;
@@ -1325,10 +1363,10 @@
           let rLeft = r;
           let rRight = r;
 
-          if (i > 2 && i < n - 3) {
-            const pPrev = spine[i - 3];
+          if (i > 1 && i < n - 2) {
+            const pPrev = spine[i - 2];
             const pCurr = spine[i];
-            const pNext = spine[i + 3];
+            const pNext = spine[i + 2];
             const v1x = pCurr.x - pPrev.x;
             const v1y = pCurr.y - pPrev.y;
             const v2x = pNext.x - pCurr.x;
@@ -1342,7 +1380,7 @@
               const arcLen = (l1 + l2) * 0.5;
               if (Math.abs(turnAngle) > 0.015) {
                 const curvRadius = arcLen / Math.abs(turnAngle);
-                const maxInnerOffset = Math.max(r * 0.35, curvRadius * 0.85);
+                const maxInnerOffset = Math.max(r * 0.34, curvRadius * 0.80);
                 if (turnAngle > 0) {
                   rLeft = Math.min(r, maxInnerOffset);
                 } else {
@@ -1351,19 +1389,32 @@
               }
             }
           }
+          rawLeftR[i] = rLeft;
+          rawRightR[i] = rRight;
+        }
 
-          rawLeftPts[i] = {
-            x: spine[i].x + spine[i].nx * rLeft,
-            y: spine[i].y + spine[i].ny * rLeft
+        for (let pass = 0; pass < 3; pass++) {
+          const cL = rawLeftR.slice();
+          const cR = rawRightR.slice();
+          for (let i = 1; i < n - 1; i++) {
+            rawLeftR[i] = cL[i - 1] * 0.25 + cL[i] * 0.5 + cL[i + 1] * 0.25;
+            rawRightR[i] = cR[i - 1] * 0.25 + cR[i] * 0.5 + cR[i + 1] * 0.25;
+          }
+        }
+
+        for (let i = 0; i < n; i++) {
+          leftPts[i] = {
+            x: spine[i].x + spine[i].nx * rawLeftR[i],
+            y: spine[i].y + spine[i].ny * rawLeftR[i]
           };
-          rawRightPts[i] = {
-            x: spine[i].x - spine[i].nx * rRight,
-            y: spine[i].y - spine[i].ny * rRight
+          rightPts[i] = {
+            x: spine[i].x - spine[i].nx * rawRightR[i],
+            y: spine[i].y - spine[i].ny * rawRightR[i]
           };
         }
 
-        const leftPts = untangleEdgeLoop(rawLeftPts, spine, bodyR);
-        const rightPts = untangleEdgeLoop(rawRightPts, spine, bodyR);
+        untangleEdgeLoop(leftPts, spine);
+        untangleEdgeLoop(rightPts, spine);
 
         // ミケ用の有機的な雲・地図形パッチ
         const patches = [];
@@ -1464,9 +1515,8 @@
         for (let b = boundaries.length - 2; b >= 0; b--) {
           const startIdx = boundaries[b];
           const endIdx = boundaries[b + 1];
-          const isHeadMost = startIdx === 0;
           const isRearMost = endIdx === n - 1;
-          segments.push({ startIdx, endIdx, isHeadMost, isRearMost });
+          segments.push({ startIdx, endIdx, isRearMost });
         }
 
         for (let s = 0; s < segments.length; s++) {
@@ -1474,7 +1524,6 @@
 
           targetCtx.save();
 
-          // 余計なはみ出し丸キャップを付けず、分割ラインでぴったり接続するポリゴン
           function traceSegmentPolygon() {
             targetCtx.beginPath();
             targetCtx.moveTo(leftPts[startIdx].x, leftPts[startIdx].y);
@@ -1486,19 +1535,16 @@
             } else {
               targetCtx.lineTo(rightPts[endIdx].x, rightPts[endIdx].y);
             }
-            traceSmoothChain(targetCtx, rightPts, startIdx, endIdx, true);
+            traceSmoothChain(targetCtx, rightPts, endIdx, startIdx, true);
             targetCtx.closePath();
           }
 
-          // 1. ベース塗りつぶし（継ぎ目隙間防止のため極細同色ストローク併用）
+          // 1. ベース塗りつぶし（継ぎ目線が出ないよう純粋な面塗りのみ実施）
           traceSegmentPolygon();
           targetCtx.fillStyle = theme.baseColor;
           targetCtx.fill();
-          targetCtx.strokeStyle = theme.baseColor;
-          targetCtx.lineWidth = 1.0;
-          targetCtx.stroke();
 
-          // 2. 柄・マントル層
+          // 2. 柄・マントル層（同ポリゴンにクリップして連続描画）
           if (theme.id !== 'white' && theme.id !== 'black') {
             targetCtx.save();
             traceSegmentPolygon();
@@ -1657,7 +1703,7 @@
             targetCtx.restore();
           }
 
-          // 3. 外周輪郭線（左フチ・右フチ・お尻の丸みを滑らかなベジェ曲線で描画）
+          // 3. 外周輪郭線（左右フチとお尻の丸みを滑らかなベジェ曲線で描画）
           targetCtx.strokeStyle = theme.inkColor;
           targetCtx.lineWidth = strokeW;
           targetCtx.lineCap = 'round';
@@ -1868,22 +1914,29 @@
       }
 
       // -------------------------------------------------------------
-      // 1匹の猫の統合レンダリング
-      // （しっぽ・向こう側の前足・後ろ脚2本を胴体の後ろレイヤーに配置し、胴体→手前側の前足→お顔の順で重ねる）
+      // 猫1匹＆全猫の統合レンダリング（奥側の手足＆後ろ脚2本は胴体の後ろレイヤー）
       // -------------------------------------------------------------
-      function renderSingleCatTo(targetCtx, targetW, targetH, cat) {
+      function renderSingleCatTo(targetCtx, cat, targetW, targetH) {
         if (!cat || !cat.spine || cat.spine.length < 2) return;
 
         const theme = getPatternTheme(cat.pattern);
-        const bodyR = getBodyRadius(targetW, targetH, cat.strokeWidth);
+        const sw = cat.strokeWidth;
+        const seed = cat.seed;
+        const bodyR = getBodyRadius(targetW, targetH, sw);
 
-        drawReferenceTail(targetCtx, cat.spine, bodyR, cat.strokeWidth, theme, cat.seed);
-        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, cat.strokeWidth, theme, cat.seed, true);
-        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, cat.strokeWidth, theme, cat.seed, true);
-        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, cat.strokeWidth, theme, cat.seed, false);
-        drawContinuousRibbonBody(targetCtx, cat.spine, bodyR, cat.strokeWidth, theme, cat.seed);
-        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, cat.strokeWidth, theme, cat.seed, false);
-        drawReferenceHead(targetCtx, cat.spine, bodyR, cat.strokeWidth, theme, cat.seed);
+        drawReferenceTail(targetCtx, cat.spine, bodyR, sw, theme, seed);
+        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, true);
+        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, false);
+        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, true);
+        drawContinuousRibbonBody(targetCtx, cat.spine, bodyR, sw, theme, seed);
+        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, false);
+        drawReferenceHead(targetCtx, cat.spine, bodyR, sw, theme, seed);
+      }
+
+      function renderAllCatsTo(targetCtx, targetW, targetH) {
+        for (let i = 0; i < cats.length; i++) {
+          renderSingleCatTo(targetCtx, cats[i], targetW, targetH);
+        }
       }
 
       function updateLengthBadge() {
@@ -1891,15 +1944,15 @@
           lengthBadge.textContent = '0.0m';
           return;
         }
-        let totalPx = 0;
+        let sumMeters = 0;
         for (let i = 0; i < cats.length; i++) {
           const sp = cats[i].spine;
           if (sp && sp.length >= 2) {
-            totalPx += sp[sp.length - 1].totalLen;
+            const totalPx = sp[sp.length - 1].totalLen;
+            sumMeters += Math.max(0.3, totalPx / 125);
           }
         }
-        const meters = Math.max(0.3, totalPx / 125);
-        lengthBadge.textContent = meters.toFixed(1) + 'm';
+        lengthBadge.textContent = sumMeters.toFixed(1) + 'm';
       }
 
       function redraw() {
@@ -1910,8 +1963,8 @@
           return;
         }
 
-        for (let i = 0; i < cats.length; i++) {
-          renderSingleCatTo(ctx, viewW, viewH, cats[i]);
+        if (cats.length > 0) {
+          renderAllCatsTo(ctx, viewW, viewH);
         }
 
         if (isDrawing) {
@@ -1920,7 +1973,7 @@
       }
 
       // -------------------------------------------------------------
-      // ポインター・タッチ入力処理
+      // ポインター・タッチ入力処理（複数本の重ね描き対応）
       // -------------------------------------------------------------
       function getCanvasCoords(e) {
         const rect = canvas.getBoundingClientRect();
@@ -1966,22 +2019,23 @@
           return;
         }
 
-        const norm = rawPoints.map(p => ({
+        const normalizedStroke = rawPoints.map(p => ({
           nx: viewW > 0 ? p.x / viewW : 0.5,
           ny: viewH > 0 ? p.y / viewH : 0.5
         }));
 
         const spine = buildSmoothSpine(rawPoints);
+        rawPoints = [];
+
         cats.push({
-          normalizedStroke: norm,
-          spine: spine,
+          normalizedStroke,
+          spine,
           pattern: currentPattern,
           seed: patternSeed,
-          strokeWidth: strokeWidth
+          strokeWidth
         });
 
-        patternSeed += 23;
-        rawPoints = [];
+        patternSeed += 31;
 
         updateLengthBadge();
         redraw();
@@ -1998,6 +2052,7 @@
 
       // -------------------------------------------------------------
       // 柄ボタン・太さ・1つ戻す・消す・保存モーダルコントロール
+      // （先に柄と太さを選んでから描く仕様）
       // -------------------------------------------------------------
       patternBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2023,10 +2078,11 @@
           redraw();
           return;
         }
-        if (cats.length === 0) return;
-        cats.pop();
-        updateLengthBadge();
-        redraw();
+        if (cats.length > 0) {
+          cats.pop();
+          updateLengthBadge();
+          redraw();
+        }
       });
 
       clearBtn.addEventListener('click', () => {
@@ -2066,9 +2122,7 @@
         eCtx.save();
         eCtx.translate(offsetX, offsetY);
         eCtx.scale(scale, scale);
-        for (let i = 0; i < cats.length; i++) {
-          renderSingleCatTo(eCtx, safeW, safeH, cats[i]);
-        }
+        renderAllCatsTo(eCtx, safeW, safeH);
         eCtx.restore();
 
         const dataUrl = exportCanvas.toDataURL('image/png');
