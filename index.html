@@ -523,17 +523,16 @@
               noseColor: '#e5989b'
             };
           case 'black':
-            return {
-              id: 'black',
-              baseColor: '#232024',
-              highlightTint: '#353137',
-              inkColor: OUTLINE_INK,
-              detailInk: '#e4e4e7',
-              eyeWhite: '#ffffff',
-              pupilColor: OUTLINE_INK,
-              noseColor: '#52525b'
-            };
-          case 'white':
+          return {
+            id: 'black',
+            baseColor: '#28262b',
+            inkColor: '#141216',
+            detailInk: '#f4f4f6',
+            eyeWhite: '#ffffff',
+            pupilColor: '#141216',
+            noseColor: '#5c5863'
+          };
+        case 'white':
           default:
             return {
               id: 'white',
@@ -1415,7 +1414,7 @@
           targetCtx.fill();
 
           // 2. 柄・マントル層（同ポリゴンにクリップして連続描画）
-          if (theme.id !== 'white') {
+          if (theme.id !== 'white' && theme.id !== 'black') {
             targetCtx.save();
             traceSegmentPolygon();
             targetCtx.clip();
@@ -1423,26 +1422,7 @@
             const drawStart = Math.max(0, startIdx - 2);
             const drawEnd = Math.min(n - 1, endIdx + 2);
 
-            if (theme.id === 'black') {
-              // くろねこ用のほんのりとした背中側のツヤ
-              targetCtx.fillStyle = theme.highlightTint;
-              targetCtx.globalAlpha = 0.35;
-              targetCtx.beginPath();
-              for (let i = drawStart; i <= drawEnd; i++) {
-                const bx = spine[i].x + spine[i].nx * (dSign * bodyR * 0.85);
-                const by = spine[i].y + spine[i].ny * (dSign * bodyR * 0.85);
-                if (i === drawStart) targetCtx.moveTo(bx, by);
-                else targetCtx.lineTo(bx, by);
-              }
-              for (let i = drawEnd; i >= drawStart; i--) {
-                const mx = spine[i].x + spine[i].nx * (dSign * bodyR * 0.25);
-                const my = spine[i].y + spine[i].ny * (dSign * bodyR * 0.25);
-                targetCtx.lineTo(mx, my);
-              }
-              targetCtx.closePath();
-              targetCtx.fill();
-              targetCtx.globalAlpha = 1.0;
-            } else if (theme.id === 'calico') {
+            if (theme.id === 'calico') {
               for (let p = 0; p < patches.length; p++) {
                 const ptc = patches[p];
                 targetCtx.fillStyle = ptc.color;
