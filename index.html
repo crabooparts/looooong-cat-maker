@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Looooong Cat Maker</title>
+  <!-- Tailwind CSS の読み込み -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    /* カラーパレット・デザイン変数定義 */
     :root {
       --base-pink: #efd4cd;
       --sub-green: #b9cdbf;
@@ -32,6 +34,7 @@
       -webkit-user-select: none;
     }
 
+    /* メイン描画キャンバス */
     #catCanvas {
       touch-action: none;
       cursor: crosshair;
@@ -41,7 +44,7 @@
       background-color: var(--canvas-bg);
     }
 
-    /* 5列×2段のレスポンシブグリッド */
+    /* 5列×2段のレスポンシブ柄ボタングリッド */
     .pattern-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -65,6 +68,7 @@
       justify-content: center;
       gap: 3px;
       transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      cursor: pointer;
     }
 
     .pattern-btn:active {
@@ -136,6 +140,7 @@
       -webkit-touch-callout: default;
     }
 
+    /* 猫生成時のポップアニメーション */
     @keyframes popCat {
       0% { transform: scale(0.995); }
       55% { transform: scale(1.003); }
@@ -163,6 +168,7 @@
     "
   >
     <div class="max-w-3xl mx-auto flex flex-col" style="gap: 10px;">
+      <!-- タイトル＆長さバッジ -->
       <header class="flex items-center justify-between gap-2 max-w-[540px] w-full mx-auto">
         <h1 class="text-sm sm:text-base font-black tracking-tight flex items-center gap-1.5 text-[#604461] truncate">
           <span>🐱</span>
@@ -173,7 +179,7 @@
         </div>
       </header>
 
-      <!-- 5列×2段グリッド -->
+      <!-- 5列×2段の柄選択グリッド -->
       <div class="pattern-grid">
         <button type="button" data-pattern="white" class="pattern-btn pattern-btn-active">
           <span class="pattern-dot bg-white border border-[#604461]"></span>
@@ -246,10 +252,13 @@
       </label>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="clearBtn" type="button" style="padding: 9px 14px; font-size: 13px;" class="rounded-xl bg-[#b9cdbf] text-[#604461] border border-[#604461]/40 font-extrabold leading-none active:scale-95 transition whitespace-nowrap hover:bg-[#abc2b2]">
+        <button id="undoBtn" type="button" style="padding: 9px 12px; font-size: 13px;" class="rounded-xl bg-[#b9cdbf] text-[#604461] border border-[#604461]/40 font-extrabold leading-none active:scale-95 transition whitespace-nowrap hover:bg-[#abc2b2] cursor-pointer">
+          1つ戻す
+        </button>
+        <button id="clearBtn" type="button" style="padding: 9px 14px; font-size: 13px;" class="rounded-xl bg-[#b9cdbf] text-[#604461] border border-[#604461]/40 font-extrabold leading-none active:scale-95 transition whitespace-nowrap hover:bg-[#abc2b2] cursor-pointer">
           消す
         </button>
-        <button id="saveBtn" type="button" style="padding: 9px 14px; font-size: 13px;" class="rounded-xl bg-[#604461] text-white border border-[#604461] font-black leading-none active:scale-95 transition whitespace-nowrap shadow-xs">
+        <button id="saveBtn" type="button" style="padding: 9px 14px; font-size: 13px;" class="rounded-xl bg-[#604461] text-white border border-[#604461] font-black leading-none active:scale-95 transition whitespace-nowrap shadow-xs cursor-pointer">
           💾 保存
         </button>
       </div>
@@ -264,7 +273,7 @@
           <span>🐱</span>
           <span>画像を保存</span>
         </h2>
-        <button id="closeModalTopBtn" type="button" class="w-8 h-8 rounded-full bg-[#b9cdbf] text-[#604461] border border-[#604461]/40 font-black text-sm flex items-center justify-center active:scale-95">
+        <button id="closeModalTopBtn" type="button" class="w-8 h-8 rounded-full bg-[#b9cdbf] text-[#604461] border border-[#604461]/40 font-black text-sm flex items-center justify-center active:scale-95 cursor-pointer">
           ✕
         </button>
       </div>
@@ -278,7 +287,7 @@
       </p>
 
       <div class="w-full flex flex-col gap-2">
-        <button id="shareBtn" type="button" class="w-full py-2.5 px-3 rounded-2xl bg-[#604461] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 active:scale-95 transition">
+        <button id="shareBtn" type="button" class="w-full py-2.5 px-3 rounded-2xl bg-[#604461] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
           <span>📤 共有 / 保存</span>
         </button>
 
@@ -286,7 +295,7 @@
           <a id="downloadLink" href="#" download="looooong_cat.png" class="py-2.5 px-3 rounded-2xl bg-[#b9cdbf] text-[#604461] border border-[#604461]/40 font-extrabold text-xs text-center flex items-center justify-center active:scale-95 transition">
             ⬇️ ダウンロード
           </a>
-          <button id="closeModalBtn" type="button" class="py-2.5 px-3 rounded-2xl bg-[#efd4cd] text-[#604461] border border-[#604461] font-extrabold text-xs active:scale-95 transition">
+          <button id="closeModalBtn" type="button" class="py-2.5 px-3 rounded-2xl bg-[#efd4cd] text-[#604461] border border-[#604461] font-extrabold text-xs active:scale-95 transition cursor-pointer">
             閉じる
           </button>
         </div>
@@ -301,6 +310,7 @@
 
   <script>
     (function () {
+      // DOM要素の取得
       const canvas = document.getElementById('catCanvas');
       const ctx = canvas.getContext('2d');
       const canvasContainer = document.getElementById('canvasContainer');
@@ -308,6 +318,7 @@
       const thicknessSlider = document.getElementById('thicknessSlider');
 
       const patternBtns = document.querySelectorAll('.pattern-btn');
+      const undoBtn = document.getElementById('undoBtn');
       const clearBtn = document.getElementById('clearBtn');
       const saveBtn = document.getElementById('saveBtn');
 
@@ -319,6 +330,7 @@
       const closeModalTopBtn = document.getElementById('closeModalTopBtn');
       const toast = document.getElementById('toast');
 
+      // 描画定数および状態変数
       const DRAFT_INK = '#1e1a1d';
       const OUTLINE_INK = '#1e1a1d';
       let dpr = Math.max(1, window.devicePixelRatio || 1);
@@ -327,9 +339,7 @@
 
       let isDrawing = false;
       let rawPoints = [];
-      let normalizedStroke = [];
-      let catSpine = [];
-      let isCatRendered = false;
+      let cats = [];
 
       let currentPattern = 'white';
       let patternSeed = 101;
@@ -339,17 +349,34 @@
       let strokeWidth = 3.8;
       thicknessSlider.value = String(strokeWidth);
 
-      // 太さスライダー連動（胴体半径＆輪郭線の太さをバランス良く調整）
-      function getScaleRatio() {
-        return 0.84 + ((strokeWidth - 2.5) / 4.5) * 0.34;
+      /**
+       * 太さスライダー連動（胴体半径＆輪郭線の太さをバランス良く調整）
+       */
+      function getScaleRatio(sw = strokeWidth) {
+        return 0.84 + ((sw - 2.5) / 4.5) * 0.34;
       }
 
+      /**
+       * 画面サイズとスライダー値から胴体半径を算出
+       */
+      function getBodyRadius(w = viewW, h = viewH, sw = strokeWidth) {
+        const minSide = Math.min(w, h);
+        const baseR = Math.max(19, Math.min(27, minSide * 0.055));
+        return baseR * getScaleRatio(sw);
+      }
+
+      /**
+       * 画面サイズとスライダー値から胴体半径を算出
+       */
       function getBodyRadius(w = viewW, h = viewH) {
         const minSide = Math.min(w, h);
         const baseR = Math.max(19, Math.min(27, minSide * 0.055));
         return baseR * getScaleRatio();
       }
 
+      /**
+       * 画面下部にトーストメッセージを一時表示
+       */
       function showToast(msg) {
         toast.textContent = msg;
         toast.classList.add('show');
@@ -359,6 +386,9 @@
         }, 1800);
       }
 
+      /**
+       * 再現性のある線形合同法による擬似乱数生成器
+       */
       function seededRand(seed) {
         let s = Math.abs(Math.floor(seed)) % 2147483647;
         if (s <= 0) s += 2147483646;
@@ -368,7 +398,9 @@
         };
       }
 
-      // 有機的な不定形ブチ（地図・雲形の多周波極座標ノイズスプライン曲線）
+      /**
+       * 有機的な不定形ブチ（地図・雲形の多周波極座標ノイズスプライン曲線）
+       */
       function traceOrganicBlob(targetCtx, cx, cy, rx, ry, rotation, seed, irregularity = 0.42) {
         const r = seededRand(seed);
         const numPts = 14;
@@ -414,8 +446,11 @@
         targetCtx.closePath();
       }
 
-      function getPatternTheme() {
-        switch (currentPattern) {
+      /**
+       * 選択中の柄に応じたカラーテーマを返す
+       */
+      function getPatternTheme(patternId = currentPattern) {
+        switch (patternId) {
           case 'brownTabby':
             return {
               id: 'brownTabby',
@@ -523,16 +558,16 @@
               noseColor: '#e5989b'
             };
           case 'black':
-          return {
-            id: 'black',
-            baseColor: '#28262b',
-            inkColor: '#141216',
-            detailInk: '#f4f4f6',
-            eyeWhite: '#ffffff',
-            pupilColor: '#141216',
-            noseColor: '#5c5863'
-          };
-        case 'white':
+            return {
+              id: 'black',
+              baseColor: '#28262b',
+              inkColor: '#141216',
+              detailInk: '#f4f4f6',
+              eyeWhite: '#ffffff',
+              pupilColor: '#141216',
+              noseColor: '#5c5863'
+            };
+          case 'white':
           default:
             return {
               id: 'white',
@@ -546,6 +581,9 @@
         }
       }
 
+      /**
+       * トラ柄系（キジ・サバ・茶およびそれぞれのシロ入り）かどうかを判定
+       */
       function isTabbyTheme(theme) {
         return (
           theme.id === 'brownTabby' ||
@@ -557,6 +595,9 @@
         );
       }
 
+      /**
+       * 柄ボタンのアクティブ状態のスタイルを更新
+       */
       function updatePatternButtonsUI(activeId) {
         patternBtns.forEach(btn => {
           const isMatch = btn.dataset.pattern === activeId;
@@ -564,6 +605,9 @@
         });
       }
 
+      /**
+       * コンテナサイズに合わせてキャンバスの物理解像度と座標変換を同期
+       */
       function syncCanvasSize() {
         const rect = canvasContainer.getBoundingClientRect();
         if (rect.width < 10 || rect.height < 10) return;
@@ -576,12 +620,17 @@
         canvas.height = Math.round(viewH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        if (isCatRendered && normalizedStroke.length > 0) {
-          const scaledPts = normalizedStroke.map(p => ({
-            x: p.nx * viewW,
-            y: p.ny * viewH
-          }));
-          catSpine = buildSmoothSpine(scaledPts);
+        if (cats.length > 0) {
+          for (let i = 0; i < cats.length; i++) {
+            const cat = cats[i];
+            if (cat.normalizedStroke && cat.normalizedStroke.length > 0) {
+              const scaledPts = cat.normalizedStroke.map(p => ({
+                x: p.nx * viewW,
+                y: p.ny * viewH
+              }));
+              cat.spine = buildSmoothSpine(scaledPts);
+            }
+          }
           updateLengthBadge();
         }
 
@@ -633,6 +682,7 @@
         }
         ctx.stroke();
 
+        // 描き始めの丸マーカー
         const startPt = pts[0];
         ctx.fillStyle = '#efd4cd';
         ctx.strokeStyle = '#604461';
@@ -643,6 +693,7 @@
         ctx.fill();
         ctx.stroke();
 
+        // 描き終わりの矢印マーカー
         const endPt = pts[pts.length - 1];
         const prevPt = pts[pts.length - 4];
         const endAng = Math.atan2(endPt.y - prevPt.y, endPt.x - prevPt.x);
@@ -662,6 +713,7 @@
         );
         ctx.stroke();
 
+        // ガイド文言
         ctx.globalAlpha = 0.85;
         ctx.fillStyle = '#604461';
         ctx.font = 'bold 12.5px "Inter", "Hiragino Maru Gothic ProN", sans-serif';
@@ -707,12 +759,13 @@
       function buildSmoothSpine(points) {
         if (!points || points.length === 0) return [];
 
+        // 近接点の間引き
         let filtered = [points[0]];
         for (let i = 1; i < points.length; i++) {
           const prev = filtered[filtered.length - 1];
           const dx = points[i].x - prev.x;
           const dy = points[i].y - prev.y;
-          if (dx * dx + dy * dy >= 6) {
+          if (dx * dx + dy * dy >= 16) {
             filtered.push(points[i]);
           }
         }
@@ -724,6 +777,7 @@
           }
         }
 
+        // 点数が少ない場合の補完
         if (filtered.length === 1) {
           const p = filtered[0];
           filtered = [
@@ -741,9 +795,25 @@
           ];
         }
 
-        // Chaikinコーナーカット（5回反復で滑らかな曲線中心線）
+        // 鋭角折り返しを和らげる事前角丸め
+        if (filtered.length >= 3) {
+          const relaxed = [filtered[0]];
+          for (let i = 1; i < filtered.length - 1; i++) {
+            const p0 = filtered[i - 1];
+            const p1 = filtered[i];
+            const p2 = filtered[i + 1];
+            relaxed.push({
+              x: p0.x * 0.25 + p1.x * 0.5 + p2.x * 0.25,
+              y: p0.y * 0.25 + p1.y * 0.5 + p2.y * 0.25
+            });
+          }
+          relaxed.push(filtered[filtered.length - 1]);
+          filtered = relaxed;
+        }
+
+        // Chaikinコーナーカット（6回反復で滑らかな曲線中心線）
         let smooth = filtered;
-        for (let iter = 0; iter < 5; iter++) {
+        for (let iter = 0; iter < 6; iter++) {
           const next = [smooth[0]];
           for (let i = 0; i < smooth.length - 1; i++) {
             const a = smooth[i];
@@ -776,6 +846,7 @@
           totalLen = 32;
         }
 
+        // 約3px間隔の等間隔リサンプリング
         const step = 3.0;
         const count = Math.max(10, Math.ceil(totalLen / step));
         const resampled = [];
@@ -804,7 +875,38 @@
           });
         }
 
-        const win = 4;
+        // ガウシアン平滑化で急カーブの曲率変化をさらに滑らかに整える
+        for (let pass = 0; pass < 3; pass++) {
+          const copy = resampled.map(p => ({ x: p.x, y: p.y }));
+          for (let i = 2; i < resampled.length - 2; i++) {
+            resampled[i].x =
+              copy[i - 2].x * 0.1 +
+              copy[i - 1].x * 0.24 +
+              copy[i].x * 0.32 +
+              copy[i + 1].x * 0.24 +
+              copy[i + 2].x * 0.1;
+            resampled[i].y =
+              copy[i - 2].y * 0.1 +
+              copy[i - 1].y * 0.24 +
+              copy[i].y * 0.32 +
+              copy[i + 1].y * 0.24 +
+              copy[i + 2].y * 0.1;
+          }
+        }
+
+        // 再計算された滑らかな中心線の距離を更新
+        let recalcDist = 0;
+        resampled[0].dist = 0;
+        for (let i = 1; i < resampled.length; i++) {
+          recalcDist += Math.hypot(resampled[i].x - resampled[i - 1].x, resampled[i].y - resampled[i - 1].y);
+          resampled[i].dist = recalcDist;
+        }
+        for (let i = 0; i < resampled.length; i++) {
+          resampled[i].totalLen = Math.max(24, recalcDist);
+        }
+
+        // 各点での接線角と法線ベクトル算出
+        const win = 5;
         for (let i = 0; i < resampled.length; i++) {
           const i0 = Math.max(0, i - win);
           const i1 = Math.min(resampled.length - 1, i + win);
@@ -841,11 +943,11 @@
       // -------------------------------------------------------------
       // 3. しっぽ（お尻から下向きにゆるやかにカーブ）
       // -------------------------------------------------------------
-      function drawReferenceTail(targetCtx, spine, bodyR, strokeW, theme) {
+      function drawReferenceTail(targetCtx, spine, bodyR, strokeW, theme, seed) {
         const n = spine.length;
         const endPt = spine[n - 1];
         const endAng = endPt.ang;
-        const rand = seededRand(patternSeed + 71);
+        const rand = seededRand(seed + 71);
 
         const tailStartX = endPt.x + Math.cos(endAng) * (bodyR * 0.65);
         const tailStartY = endPt.y + Math.sin(endAng) * (bodyR * 0.65);
@@ -949,12 +1051,12 @@
         } else if (theme.id === 'calico') {
           if (rand() > 0.25) {
             targetCtx.fillStyle = theme.patchA;
-            traceOrganicBlob(targetCtx, centerPts[9].x, centerPts[9].y, halfT * 2.0, halfT * 1.7, 0.4, patternSeed + 13, 0.35);
+            traceOrganicBlob(targetCtx, centerPts[9].x, centerPts[9].y, halfT * 2.0, halfT * 1.7, 0.4, seed + 13, 0.35);
             targetCtx.fill();
           }
           if (rand() > 0.3) {
             targetCtx.fillStyle = theme.patchB;
-            traceOrganicBlob(targetCtx, tipX, tipY, halfT * 1.9, halfT * 1.7, -0.3, patternSeed + 29, 0.35);
+            traceOrganicBlob(targetCtx, tipX, tipY, halfT * 1.9, halfT * 1.7, -0.3, seed + 29, 0.35);
             targetCtx.fill();
           }
         } else if (theme.id === 'tuxedo') {
@@ -993,12 +1095,12 @@
       // -------------------------------------------------------------
       // 4. 後ろ足（S字カーブの太もも＋足先）
       // -------------------------------------------------------------
-      function drawReferenceHindLeg(targetCtx, spine, bodyR, strokeW, theme) {
+      function drawReferenceHindLeg(targetCtx, spine, bodyR, strokeW, theme, seed) {
         const n = spine.length;
         const legIdx = Math.max(0, n - 6);
         const pt = spine[legIdx];
         const s = bodyR / 24;
-        const rand = seededRand(patternSeed + 79);
+        const rand = seededRand(seed + 79);
 
         const attachX = pt.x;
         const attachY = pt.y + bodyR * 0.58;
@@ -1073,12 +1175,12 @@
       // -------------------------------------------------------------
       // 5. 前足（真っ直ぐ下りて足先）
       // -------------------------------------------------------------
-      function drawReferenceFrontLeg(targetCtx, spine, bodyR, strokeW, theme) {
+      function drawReferenceFrontLeg(targetCtx, spine, bodyR, strokeW, theme, seed) {
         const n = spine.length;
         const legIdx = Math.min(n - 1, 5);
         const pt = spine[legIdx];
         const s = bodyR / 24;
-        const rand = seededRand(patternSeed + 41);
+        const rand = seededRand(seed + 41);
 
         const attachX = pt.x;
         const attachY = pt.y + bodyR * 0.54;
@@ -1152,9 +1254,6 @@
 
       // -------------------------------------------------------------
       // 6. 自己交差のみを検出して連続ポリゴンで描画するシームレス胴体
-      //    ★等間隔スライスを完全に廃止！
-      //    ★交差がない猫は「体全体が1枚の連続ポリゴン」なのでつなぎ目線ゼロ！
-      //    ★自己交差がある場合のみ交差ループの中間点で分割し、頭側を上レイヤーに重ねる
       // -------------------------------------------------------------
       function findTrueIntersectionSplitIndices(spine, bodyR) {
         const n = spine.length;
@@ -1201,7 +1300,7 @@
           }
         }
 
-        // 各交差ループ (i..j) の中点 splitIdx を分割位置とする（交差部から最も離れた地点）
+        // 各交差ループ (i..j) の中点 splitIdx を分割位置とする
         const splits = [];
         for (let m = 0; m < clusters.length; m++) {
           const mid = Math.floor((clusters[m].i + clusters[m].j) * 0.5);
@@ -1220,12 +1319,12 @@
         return uniqueSplits;
       }
 
-      function drawContinuousRibbonBody(targetCtx, spine, bodyR, strokeW, theme) {
+      function drawContinuousRibbonBody(targetCtx, spine, bodyR, strokeW, theme, seed) {
         const n = spine.length;
         if (n < 2) return;
 
         const totalLen = spine[n - 1].totalLen;
-        const rand = seededRand(patternSeed);
+        const rand = seededRand(seed);
         const dSign = spine[0].dorsalSign;
         const vSign = -dSign;
 
@@ -1258,9 +1357,9 @@
               const dot = v1x * v2x + v1y * v2y;
               const turnAngle = Math.atan2(cross, dot);
               const arcLen = (l1 + l2) * 0.5;
-              if (Math.abs(turnAngle) > 0.02) {
+              if (Math.abs(turnAngle) > 0.015) {
                 const curvRadius = arcLen / Math.abs(turnAngle);
-                const maxInnerOffset = Math.max(r * 0.42, curvRadius * 0.88);
+                const maxInnerOffset = Math.max(r * 0.12, curvRadius * 0.85);
                 if (turnAngle > 0) {
                   rLeft = Math.min(r, maxInnerOffset);
                 } else {
@@ -1278,6 +1377,57 @@
             x: spine[i].x - spine[i].nx * rRight,
             y: spine[i].y - spine[i].ny * rRight
           };
+        }
+
+        // 急カーブ内側で輪郭点が逆行（自己交差・トゲ状折り返し）した区間を検出し、なめらかに潰す
+        function untangleEdgeLoop(edgePts) {
+          for (let pass = 0; pass < 3; pass++) {
+            for (let i = 1; i < n - 1; i++) {
+              const tx = Math.cos(spine[i].ang);
+              const ty = Math.sin(spine[i].ang);
+              const vx = edgePts[i + 1].x - edgePts[i - 1].x;
+              const vy = edgePts[i + 1].y - edgePts[i - 1].y;
+              // 接線方向に対して輪郭点が逆戻りしている場合は中点へ引き寄せて折り返しを解消
+              if (vx * tx + vy * ty <= 0.2) {
+                const mx = (edgePts[i - 1].x + edgePts[i + 1].x) * 0.5;
+                const my = (edgePts[i - 1].y + edgePts[i + 1].y) * 0.5;
+                edgePts[i].x = mx;
+                edgePts[i].y = my;
+              }
+            }
+            // 輪郭点列自体を軽く平滑化して角張りを除去
+            const copy = edgePts.map(p => ({ x: p.x, y: p.y }));
+            for (let i = 1; i < n - 1; i++) {
+              edgePts[i].x = copy[i - 1].x * 0.22 + copy[i].x * 0.56 + copy[i + 1].x * 0.22;
+              edgePts[i].y = copy[i - 1].y * 0.22 + copy[i].y * 0.56 + copy[i + 1].y * 0.22;
+            }
+          }
+        }
+        untangleEdgeLoop(leftPts);
+        untangleEdgeLoop(rightPts);
+
+        // 中点二次ベジェ曲線で点列を滑らかに結ぶヘルパー
+        function traceSmoothChain(pts, fromIdx, toIdx, moveToFirst) {
+          if (fromIdx === toIdx) {
+            if (moveToFirst) targetCtx.moveTo(pts[fromIdx].x, pts[fromIdx].y);
+            else targetCtx.lineTo(pts[fromIdx].x, pts[fromIdx].y);
+            return;
+          }
+          const stepDir = fromIdx < toIdx ? 1 : -1;
+          if (moveToFirst) {
+            targetCtx.moveTo(pts[fromIdx].x, pts[fromIdx].y);
+          } else {
+            targetCtx.lineTo(pts[fromIdx].x, pts[fromIdx].y);
+          }
+          let curr = fromIdx + stepDir;
+          while ((stepDir > 0 && curr < toIdx) || (stepDir < 0 && curr > toIdx)) {
+            const next = curr + stepDir;
+            const mx = (pts[curr].x + pts[next].x) * 0.5;
+            const my = (pts[curr].y + pts[next].y) * 0.5;
+            targetCtx.quadraticCurveTo(pts[curr].x, pts[curr].y, mx, my);
+            curr = next;
+          }
+          targetCtx.lineTo(pts[toIdx].x, pts[toIdx].y);
         }
 
         // ミケ用の有機的な雲・地図形パッチ（背中側寄りに配置）
@@ -1299,7 +1449,7 @@
               ry: bodyR * (0.50 + rand() * 0.40),
               rot: pt.ang + (rand() - 0.5) * 0.9,
               color: isOrange ? theme.patchB : theme.patchA,
-              seed: patternSeed + p * 37 + 11
+              seed: seed + p * 37 + 11
             });
 
             if (rand() > 0.42) {
@@ -1311,7 +1461,7 @@
                 ry: bodyR * (0.24 + rand() * 0.20),
                 rot: pt.ang + rand() * 2,
                 color: isOrange ? theme.patchA : theme.patchB,
-                seed: patternSeed + p * 53 + 23
+                seed: seed + p * 53 + 23
               });
             }
           }
@@ -1327,7 +1477,7 @@
 
           for (let st = 1; st <= numStripes; st++) {
             const targetD = st * stripePitch;
-            const sRand = seededRand(patternSeed + st * 19);
+            const sRand = seededRand(seed + st * 19);
 
             let sIdx, px, py, pang, pnx, pny, pr;
             if (targetD <= totalLen) {
@@ -1373,7 +1523,7 @@
           targetCtx.arc(c.x, c.y, r, ang - Math.PI * 0.5, ang + Math.PI * 0.5, false);
         }
 
-        // 真の自己交差がある場合のみ交差ループの中間で分割（交差がなければ1セグメント＝体全体が一枚岩）
+        // 真の自己交差がある場合のみ交差ループの中間で分割
         const splitIndices = findTrueIntersectionSplitIndices(spine, bodyR);
         const boundaries = [0, ...splitIndices, n - 1];
         const segments = [];
@@ -1391,10 +1541,7 @@
 
           function traceSegmentPolygon() {
             targetCtx.beginPath();
-            targetCtx.moveTo(leftPts[startIdx].x, leftPts[startIdx].y);
-            for (let i = startIdx + 1; i <= endIdx; i++) {
-              targetCtx.lineTo(leftPts[i].x, leftPts[i].y);
-            }
+            traceSmoothChain(leftPts, startIdx, endIdx, true);
             if (isRearMost) {
               const c = spine[endIdx];
               const r = radii[endIdx];
@@ -1402,13 +1549,11 @@
             } else {
               targetCtx.lineTo(rightPts[endIdx].x, rightPts[endIdx].y);
             }
-            for (let i = endIdx - 1; i >= startIdx; i--) {
-              targetCtx.lineTo(rightPts[i].x, rightPts[i].y);
-            }
+            traceSmoothChain(rightPts, endIdx, startIdx, false);
             targetCtx.closePath();
           }
 
-          // 1. ベース塗りつぶし（1枚の連続ポリゴンで一括塗りつぶし → つなぎ目線ゼロ）
+          // 1. ベース塗りつぶし
           traceSegmentPolygon();
           targetCtx.fillStyle = theme.baseColor;
           targetCtx.fill();
@@ -1430,11 +1575,11 @@
                 targetCtx.fill();
               }
             } else if (theme.id === 'tuxedo') {
-              // ハチワレ：お腹側（約55%）を白くし、背中側（約45%）を黒く残す（お尻の先端まで連続）
+              // ハチワレ：お腹側を白くし、背中側を黒く残す
               targetCtx.fillStyle = '#ffffff';
               targetCtx.beginPath();
               for (let i = drawStart; i <= drawEnd; i++) {
-                const wave = Math.sin(spine[i].dist * 0.04 + patternSeed) * bodyR * 0.20;
+                const wave = Math.sin(spine[i].dist * 0.04 + seed) * bodyR * 0.20;
                 const offset = vSign * (bodyR * 0.05 + wave);
                 const ix = spine[i].x + spine[i].nx * offset;
                 const iy = spine[i].y + spine[i].ny * offset;
@@ -1498,7 +1643,7 @@
               targetCtx.fillStyle = theme.secondaryColor;
               targetCtx.beginPath();
               for (let i = drawStart; i <= drawEnd; i++) {
-                const wave = Math.sin(spine[i].dist * 0.045 + patternSeed) * bodyR * 0.14;
+                const wave = Math.sin(spine[i].dist * 0.045 + seed) * bodyR * 0.14;
                 const offset = vSign * (bodyR * (1.0 - bellyRatio * 2.0) + wave);
                 const ix = spine[i].x + spine[i].nx * offset;
                 const iy = spine[i].y + spine[i].ny * offset;
@@ -1508,7 +1653,7 @@
               if (isRearMost) {
                 const c = spine[endIdx];
                 const ext = bodyR * 1.15;
-                const endWave = Math.sin((c.dist + ext) * 0.045 + patternSeed) * bodyR * 0.14;
+                const endWave = Math.sin((c.dist + ext) * 0.045 + seed) * bodyR * 0.14;
                 const endOffset = vSign * (bodyR * (1.0 - bellyRatio * 2.0) + endWave);
                 targetCtx.lineTo(
                   c.x + Math.cos(c.ang) * ext + c.nx * endOffset,
@@ -1582,18 +1727,18 @@
           targetCtx.lineCap = 'round';
           targetCtx.lineJoin = 'round';
 
+          // 3. 外周輪郭線（左フチ・右フチ・お尻の丸みを中点ベジェ曲線で滑らかに描画）
+          targetCtx.strokeStyle = theme.inkColor;
+          targetCtx.lineWidth = strokeW;
+          targetCtx.lineCap = 'round';
+          targetCtx.lineJoin = 'round';
+
           targetCtx.beginPath();
-          targetCtx.moveTo(leftPts[startIdx].x, leftPts[startIdx].y);
-          for (let i = startIdx + 1; i <= endIdx; i++) {
-            targetCtx.lineTo(leftPts[i].x, leftPts[i].y);
-          }
+          traceSmoothChain(leftPts, startIdx, endIdx, true);
           targetCtx.stroke();
 
           targetCtx.beginPath();
-          targetCtx.moveTo(rightPts[startIdx].x, rightPts[startIdx].y);
-          for (let i = startIdx + 1; i <= endIdx; i++) {
-            targetCtx.lineTo(rightPts[i].x, rightPts[i].y);
-          }
+          traceSmoothChain(rightPts, startIdx, endIdx, true);
           targetCtx.stroke();
 
           if (isRearMost) {
@@ -1631,7 +1776,7 @@
         targetCtx.restore();
       }
 
-      function drawReferenceHead(targetCtx, spine, bodyR, strokeW, theme) {
+      function drawReferenceHead(targetCtx, spine, bodyR, strokeW, theme, seed) {
         const startPt = spine[0];
         const startAng = startPt.ang;
 
@@ -1704,11 +1849,11 @@
           targetCtx.fill();
         } else if (theme.id === 'calico') {
           targetCtx.fillStyle = theme.patchA;
-          traceOrganicBlob(targetCtx, -22, -20, 21, 19, -0.25, patternSeed + 5, 0.34);
+          traceOrganicBlob(targetCtx, -22, -20, 21, 19, -0.25, seed + 5, 0.34);
           targetCtx.fill();
 
           targetCtx.fillStyle = theme.patchB;
-          traceOrganicBlob(targetCtx, 22, -22, 22, 22, 0.25, patternSeed + 9, 0.34);
+          traceOrganicBlob(targetCtx, 22, -22, 22, 22, 0.25, seed + 9, 0.34);
           targetCtx.fill();
         } else if (isTabbyTheme(theme)) {
           targetCtx.strokeStyle = theme.stripeColor;
@@ -1746,17 +1891,20 @@
         targetCtx.lineCap = 'round';
         targetCtx.stroke();
 
+        // 右目（向かって左）
         targetCtx.save();
         targetCtx.translate(-14.2, -1.2);
         drawMirroredEye(targetCtx, unscaledStroke, theme);
         targetCtx.restore();
 
+        // 左目（向かって右：左右反転対称）
         targetCtx.save();
         targetCtx.translate(12.2, -3.6);
         targetCtx.scale(-1, 1);
         drawMirroredEye(targetCtx, unscaledStroke, theme);
         targetCtx.restore();
 
+        // お鼻
         const noseX = -0.6;
         const noseY = 6.2;
         targetCtx.fillStyle = theme.noseColor;
@@ -1775,6 +1923,7 @@
           targetCtx.stroke();
         }
 
+        // 口元（「人」の字カーブ）
         const mouthTopY = noseY + 2.6;
         targetCtx.strokeStyle = theme.detailInk;
         targetCtx.lineWidth = unscaledStroke;
@@ -1791,40 +1940,57 @@
       }
 
       // -------------------------------------------------------------
-      // 猫全体の統合レンダリング
+      // 1匹の猫の統合レンダリング
       // -------------------------------------------------------------
-      function renderFullCatTo(targetCtx, targetW, targetH) {
-        if (!catSpine || catSpine.length < 2) return;
+      function renderSingleCatTo(targetCtx, targetW, targetH, cat) {
+        if (!cat || !cat.spine || cat.spine.length < 2) return;
 
-        const theme = getPatternTheme();
-        const bodyR = getBodyRadius(targetW, targetH);
+        const theme = getPatternTheme(cat.pattern);
+        const bodyR = getBodyRadius(targetW, targetH, cat.strokeWidth);
 
-        drawReferenceTail(targetCtx, catSpine, bodyR, strokeWidth, theme);
-        drawReferenceHindLeg(targetCtx, catSpine, bodyR, strokeWidth, theme);
-        drawContinuousRibbonBody(targetCtx, catSpine, bodyR, strokeWidth, theme);
-        drawReferenceFrontLeg(targetCtx, catSpine, bodyR, strokeWidth, theme);
-        drawReferenceHead(targetCtx, catSpine, bodyR, strokeWidth, theme);
+        drawReferenceTail(targetCtx, cat.spine, bodyR, cat.strokeWidth, theme, cat.seed);
+        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, cat.strokeWidth, theme, cat.seed);
+        drawContinuousRibbonBody(targetCtx, cat.spine, bodyR, cat.strokeWidth, theme, cat.seed);
+        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, cat.strokeWidth, theme, cat.seed);
+        drawReferenceHead(targetCtx, cat.spine, bodyR, cat.strokeWidth, theme, cat.seed);
       }
 
+      /**
+       * ヘッダーの長さバッジを全猫の合計メートル換算（px / 125）で更新
+       */
       function updateLengthBadge() {
-        if (!isCatRendered || catSpine.length < 2) {
+        if (cats.length === 0) {
           lengthBadge.textContent = '0.0m';
           return;
         }
-        const totalPx = catSpine[catSpine.length - 1].totalLen;
-        const meters = Math.max(0.3, totalPx / 125);
-        lengthBadge.textContent = meters.toFixed(1) + 'm';
+        let sumMeters = 0;
+        for (let i = 0; i < cats.length; i++) {
+          const sp = cats[i].spine;
+          if (sp && sp.length >= 2) {
+            const totalPx = sp[sp.length - 1].totalLen;
+            sumMeters += Math.max(0.3, totalPx / 125);
+          }
+        }
+        lengthBadge.textContent = sumMeters.toFixed(1) + 'm';
       }
 
+      /**
+       * キャンバス全体を再描画（保存済みの全猫を順番に重ね、描画中の線があれば最前面に表示）
+       */
       function redraw() {
         ctx.clearRect(0, 0, viewW, viewH);
 
+        if (cats.length === 0 && !isDrawing) {
+          drawDottedLoopGuide();
+          return;
+        }
+
+        for (let i = 0; i < cats.length; i++) {
+          renderSingleCatTo(ctx, viewW, viewH, cats[i]);
+        }
+
         if (isDrawing) {
           drawRawDraftLine(rawPoints);
-        } else if (isCatRendered && catSpine.length >= 2) {
-          renderFullCatTo(ctx, viewW, viewH);
-        } else {
-          drawDottedLoopGuide();
         }
       }
 
@@ -1850,11 +2016,7 @@
         }
 
         isDrawing = true;
-        isCatRendered = false;
-        catSpine = [];
-        normalizedStroke = [];
         rawPoints = [getCanvasCoords(e)];
-        lengthBadge.textContent = '0.0m';
         redraw();
       }
 
@@ -1879,14 +2041,24 @@
           return;
         }
 
-        normalizedStroke = rawPoints.map(p => ({
+        const normalizedStroke = rawPoints.map(p => ({
           nx: viewW > 0 ? p.x / viewW : 0.5,
           ny: viewH > 0 ? p.y / viewH : 0.5
         }));
 
-        catSpine = buildSmoothSpine(rawPoints);
-        isCatRendered = true;
+        const spine = buildSmoothSpine(rawPoints);
         rawPoints = [];
+
+        cats.push({
+          normalizedStroke: normalizedStroke,
+          spine: spine,
+          pattern: currentPattern,
+          seed: patternSeed,
+          strokeWidth: strokeWidth
+        });
+
+        // 次に同じ柄で描くときも模様配置が自然に変わるようシードを進める
+        patternSeed += 23;
 
         updateLengthBadge();
         redraw();
@@ -1902,7 +2074,7 @@
       canvas.addEventListener('pointercancel', finalizeStrokeToCat);
 
       // -------------------------------------------------------------
-      // 柄ボタン・太さ・消す・保存モーダルコントロール
+      // 柄ボタン・太さ・1つ戻す・消す・保存モーダルコントロール
       // -------------------------------------------------------------
       patternBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1914,7 +2086,12 @@
             patternSeed += 17;
           }
           updatePatternButtonsUI(currentPattern);
-          if (isCatRendered) {
+
+          // 直前に描いた猫がいる場合は、その猫の柄・模様配置も即時更新する
+          if (cats.length > 0) {
+            const latestCat = cats[cats.length - 1];
+            latestCat.pattern = currentPattern;
+            latestCat.seed = patternSeed;
             redraw();
           }
         });
@@ -1922,17 +2099,32 @@
 
       thicknessSlider.addEventListener('input', () => {
         strokeWidth = Number(thicknessSlider.value);
-        if (isCatRendered) {
+        if (cats.length > 0) {
+          cats[cats.length - 1].strokeWidth = strokeWidth;
           redraw();
         }
       });
 
+      undoBtn.addEventListener('click', () => {
+        if (isDrawing) {
+          isDrawing = false;
+          rawPoints = [];
+          redraw();
+          return;
+        }
+        if (cats.length === 0) {
+          showToast('戻す猫がいません');
+          return;
+        }
+        cats.pop();
+        updateLengthBadge();
+        redraw();
+      });
+
       clearBtn.addEventListener('click', () => {
         isDrawing = false;
-        isCatRendered = false;
         rawPoints = [];
-        normalizedStroke = [];
-        catSpine = [];
+        cats = [];
         lengthBadge.textContent = '0.0m';
         redraw();
       });
@@ -1941,7 +2133,7 @@
       // 高画質1080×1080保存プレビューモーダル
       // -------------------------------------------------------------
       function openSaveModal() {
-        if (!isCatRendered || catSpine.length < 2) {
+        if (cats.length === 0) {
           showToast('先に長い猫を描いてね！');
           return;
         }
@@ -1966,11 +2158,15 @@
         eCtx.save();
         eCtx.translate(offsetX, offsetY);
         eCtx.scale(scale, scale);
-        renderFullCatTo(eCtx, safeW, safeH);
+        for (let i = 0; i < cats.length; i++) {
+          renderSingleCatTo(eCtx, safeW, safeH, cats[i]);
+        }
         eCtx.restore();
 
         const dataUrl = exportCanvas.toDataURL('image/png');
-        const fileName = `looooong_cat_${currentPattern}.png`;
+        const fileName = cats.length > 1
+          ? 'looooong_cats.png'
+          : `looooong_cat_${cats[0].pattern}.png`;
 
         savePreviewImg.src = dataUrl;
         downloadLink.href = dataUrl;
@@ -2011,7 +2207,10 @@
           showToast('画像を準備中です...');
           return;
         }
-        const file = new File([currentExportBlob], `looooong_cat_${currentPattern}.png`, { type: 'image/png' });
+        const shareFileName = cats.length > 1
+          ? 'looooong_cats.png'
+          : `looooong_cat_${cats[0].pattern}.png`;
+        const file = new File([currentExportBlob], shareFileName, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
@@ -2030,6 +2229,7 @@
         showToast('ダウンロードを開始しました');
       });
 
+      // 初期サイズ同期とガイド描画
       syncCanvasSize();
     })();
   </script>
