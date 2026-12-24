@@ -225,7 +225,7 @@
       </div>
 
       <p class="text-[11px] font-bold text-[#604461] text-center leading-tight">
-        ※同じ柄ボタンを押すとブチやしま模様の配置が変わります
+        ① 上で柄と太さを選んでから、② キャンバスに線を描いてね
       </p>
     </div>
   </div>
@@ -644,95 +644,17 @@
       window.addEventListener('resize', syncCanvasSize);
 
       // -------------------------------------------------------------
-      // 0. 初期・白紙状態のうすい点線ぐるぐる見本ガイド（保存時は非表示）
-      // -------------------------------------------------------------
-      function drawDottedLoopGuide() {
-        const w = viewW;
-        const h = viewH;
-        const cx = w * 0.50;
-        const cy = h * 0.50;
-        const rx = Math.min(w * 0.28, 150);
-        const ry = Math.min(h * 0.24, 120);
-
-        const pts = [];
-        const steps = 90;
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const ang = (-Math.PI * 0.78) + t * (Math.PI * 2.15);
-          const driftX = (t - 0.5) * rx * 1.35;
-          const driftY = Math.sin(t * Math.PI) * ry * 0.14;
-          const x = cx + Math.cos(ang) * rx * 0.86 + driftX;
-          const y = cy + Math.sin(ang) * ry * 0.94 + driftY;
-          pts.push({ x, y });
-        }
-
-        ctx.save();
-
-        ctx.strokeStyle = '#9bb2a3';
-        ctx.globalAlpha = 0.65;
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.setLineDash([7, 7]);
-
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) {
-          ctx.lineTo(pts[i].x, pts[i].y);
-        }
-        ctx.stroke();
-
-        // 描き始めの丸マーカー
-        const startPt = pts[0];
-        ctx.fillStyle = '#efd4cd';
-        ctx.strokeStyle = '#604461';
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([]);
-        ctx.beginPath();
-        ctx.arc(startPt.x, startPt.y, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // 描き終わりの矢印マーカー
-        const endPt = pts[pts.length - 1];
-        const prevPt = pts[pts.length - 4];
-        const endAng = Math.atan2(endPt.y - prevPt.y, endPt.x - prevPt.x);
-        const arrowLen = 8;
-
-        ctx.strokeStyle = '#9bb2a3';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(
-          endPt.x - Math.cos(endAng - 0.52) * arrowLen,
-          endPt.y - Math.sin(endAng - 0.52) * arrowLen
-        );
-        ctx.lineTo(endPt.x, endPt.y);
-        ctx.lineTo(
-          endPt.x - Math.cos(endAng + 0.52) * arrowLen,
-          endPt.y - Math.sin(endAng + 0.52) * arrowLen
-        );
-        ctx.stroke();
-
-        // ガイド文言
-        ctx.globalAlpha = 0.85;
-        ctx.fillStyle = '#604461';
-        ctx.font = 'bold 12.5px "Inter", "Hiragino Maru Gothic ProN", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        ctx.fillText('自由にぐるぐると一本線を描いてみよう', cx, cy - ry - 14);
-
-        ctx.restore();
-      }
-
-      // -------------------------------------------------------------
-      // 1. 描いている最中の超軽量1本線描画
+      // 1. 描いている最中の超軽量1本線描画（選択中の柄・太さをプレビュー反映）
       // -------------------------------------------------------------
       function drawRawDraftLine(points) {
         if (points.length === 0) return;
 
+        const theme = getPatternTheme(currentPattern);
+        const draftColor = theme.id === 'white' ? DRAFT_INK : theme.baseColor;
+
         ctx.save();
-        ctx.strokeStyle = DRAFT_INK;
-        ctx.lineWidth = strokeWidth;
+        ctx.strokeStyle = draftColor;
+        ctx.lineWidth = strokeWidth * 1.3;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
@@ -749,6 +671,11 @@
           const last = points[points.length - 1];
           ctx.lineTo(last.x, last.y);
         }
+        ctx.stroke();
+
+        // 白系や薄い色でも見やすいよう中心に細いガイド芯線を描画
+        ctx.strokeStyle = DRAFT_INK;
+        ctx.lineWidth = Math.max(1.5, strokeWidth * 0.45);
         ctx.stroke();
         ctx.restore();
       }
@@ -2086,23 +2013,11 @@
             patternSeed += 17;
           }
           updatePatternButtonsUI(currentPattern);
-
-          // 直前に描いた猫がいる場合は、その猫の柄・模様配置も即時更新する
-          if (cats.length > 0) {
-            const latestCat = cats[cats.length - 1];
-            latestCat.pattern = currentPattern;
-            latestCat.seed = patternSeed;
-            redraw();
-          }
         });
       });
 
       thicknessSlider.addEventListener('input', () => {
         strokeWidth = Number(thicknessSlider.value);
-        if (cats.length > 0) {
-          cats[cats.length - 1].strokeWidth = strokeWidth;
-          redraw();
-        }
       });
 
       undoBtn.addEventListener('click', () => {
