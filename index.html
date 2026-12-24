@@ -71,7 +71,6 @@
       transform: scale(0.95);
     }
 
-    /* SUB: ガーデン・ロック #b9cdbf をアクティブ柄ボタンのベースに */
     .pattern-btn-active {
       background-color: var(--sub-green);
       color: var(--accent-purple);
@@ -80,7 +79,7 @@
     }
 
     .pattern-btn-inactive {
-      background-color: rgba(255, 255, 255, 0.72);
+      background-color: rgba(255, 255, 255, 0.74);
       color: var(--accent-purple);
       border: 1.5px solid rgba(96, 68, 97, 0.24);
     }
@@ -174,14 +173,14 @@
         </div>
       </header>
 
-      <!-- 5列×2段グリッド（1段目: しろねこ・ミケ・キジトラ・サバトラ・茶トラ / 2段目: くろねこ・ハチワレ・キジシロ・サバシロ・茶シロ） -->
+      <!-- 5列×2段グリッド -->
       <div class="pattern-grid">
         <button type="button" data-pattern="white" class="pattern-btn pattern-btn-active">
           <span class="pattern-dot bg-white border border-[#604461]"></span>
           <span>しろねこ</span>
         </button>
         <button type="button" data-pattern="calico" class="pattern-btn pattern-btn-inactive">
-          <span class="pattern-dot bg-gradient-to-tr from-[#2d2926] via-white to-[#e68a3c] border border-[#604461]/50"></span>
+          <span class="pattern-dot bg-gradient-to-tr from-[#232024] via-white to-[#e68a3c] border border-[#604461]/50"></span>
           <span>ミケ</span>
         </button>
         <button type="button" data-pattern="brownTabby" class="pattern-btn pattern-btn-inactive">
@@ -198,11 +197,11 @@
         </button>
 
         <button type="button" data-pattern="black" class="pattern-btn pattern-btn-inactive">
-          <span class="pattern-dot bg-[#222226] border border-[#604461]"></span>
+          <span class="pattern-dot bg-[#232024] border border-[#604461]"></span>
           <span>くろねこ</span>
         </button>
         <button type="button" data-pattern="tuxedo" class="pattern-btn pattern-btn-inactive">
-          <span class="pattern-dot bg-gradient-to-r from-[#222226] 50% to-white 50% border border-[#604461]/50"></span>
+          <span class="pattern-dot bg-gradient-to-r from-[#232024] 50% to-white 50% border border-[#604461]/50"></span>
           <span>ハチワレ</span>
         </button>
         <button type="button" data-pattern="brownTabbyWhite" class="pattern-btn pattern-btn-inactive">
@@ -225,12 +224,12 @@
     </div>
   </div>
 
-  <!-- メインキャンバス領域：上下左右に隙間なく残り画面いっぱいにフィット -->
+  <!-- メインキャンバス領域 -->
   <main id="canvasContainer" class="flex-1 min-h-0 w-full relative bg-[#fafaf7] overflow-hidden">
     <canvas id="catCanvas"></canvas>
   </main>
 
-  <!-- 下部操作パネル：ゆとりある高さ＆パディング -->
+  <!-- 下部操作パネル -->
   <footer
     class="w-full shrink-0 z-10 flex items-center"
     style="
@@ -243,7 +242,7 @@
     <div class="w-full max-w-3xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
       <label class="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-extrabold text-[#604461] flex-1 min-w-0">
         <span class="whitespace-nowrap shrink-0">太さ</span>
-        <input id="thicknessSlider" type="range" min="2.5" max="7" step="0.2" value="3.8" class="theme-slider w-full min-w-[60px] max-w-[200px] cursor-pointer" />
+        <input id="thicknessSlider" type="range" min="2.5" max="7.0" step="0.2" value="3.8" class="theme-slider w-full min-w-[60px] max-w-[200px] cursor-pointer" />
       </label>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -280,7 +279,7 @@
 
       <div class="w-full flex flex-col gap-2">
         <button id="shareBtn" type="button" class="w-full py-2.5 px-3 rounded-2xl bg-[#604461] text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 active:scale-95 transition">
-          <span>📤 共有 / 写真に保存</span>
+          <span>📤 共有 / 保存</span>
         </button>
 
         <div class="grid grid-cols-2 gap-2">
@@ -320,7 +319,8 @@
       const closeModalTopBtn = document.getElementById('closeModalTopBtn');
       const toast = document.getElementById('toast');
 
-      const DRAFT_INK = '#111111';
+      const DRAFT_INK = '#1e1a1d';
+      const OUTLINE_INK = '#1e1a1d';
       let dpr = Math.max(1, window.devicePixelRatio || 1);
       let viewW = 0;
       let viewH = 0;
@@ -339,9 +339,15 @@
       let strokeWidth = 3.8;
       thicknessSlider.value = String(strokeWidth);
 
+      // 太さスライダー連動（胴体半径＆輪郭線の太さをバランス良く調整）
+      function getScaleRatio() {
+        return 0.84 + ((strokeWidth - 2.5) / 4.5) * 0.34;
+      }
+
       function getBodyRadius(w = viewW, h = viewH) {
         const minSide = Math.min(w, h);
-        return Math.max(19, Math.min(28, minSide * 0.056));
+        const baseR = Math.max(19, Math.min(27, minSide * 0.055));
+        return baseR * getScaleRatio();
       }
 
       function showToast(msg) {
@@ -418,10 +424,10 @@
               dorsalTint: '#735433',
               stripeColor: '#362211',
               secondaryColor: '#f3e7d6',
-              inkColor: '#111111',
-              detailInk: '#111111',
+              inkColor: OUTLINE_INK,
+              detailInk: OUTLINE_INK,
               eyeWhite: '#ffffff',
-              pupilColor: '#111111',
+              pupilColor: OUTLINE_INK,
               noseColor: '#3b2416'
             };
           case 'brownTabbyWhite':
@@ -432,10 +438,10 @@
               dorsalTint: '#735433',
               stripeColor: '#362211',
               secondaryColor: '#ffffff',
-              inkColor: '#111111',
-              detailInk: '#111111',
+              inkColor: OUTLINE_INK,
+              detailInk: OUTLINE_INK,
               eyeWhite: '#ffffff',
-              pupilColor: '#111111',
+              pupilColor: OUTLINE_INK,
               noseColor: '#e5989b'
             };
           case 'silverTabby':
@@ -446,10 +452,10 @@
               dorsalTint: '#636a73',
               stripeColor: '#2a2f37',
               secondaryColor: '#eff2f6',
-              inkColor: '#111111',
-              detailInk: '#111111',
+              inkColor: OUTLINE_INK,
+              detailInk: OUTLINE_INK,
               eyeWhite: '#ffffff',
-              pupilColor: '#111111',
+              pupilColor: OUTLINE_INK,
               noseColor: '#2d3138'
             };
           case 'silverTabbyWhite':
@@ -460,10 +466,10 @@
               dorsalTint: '#636a73',
               stripeColor: '#2a2f37',
               secondaryColor: '#ffffff',
-              inkColor: '#111111',
-              detailInk: '#111111',
+              inkColor: OUTLINE_INK,
+              detailInk: OUTLINE_INK,
               eyeWhite: '#ffffff',
-              pupilColor: '#111111',
+              pupilColor: OUTLINE_INK,
               noseColor: '#e5989b'
             };
           case 'orangeTabby':
@@ -474,10 +480,10 @@
               dorsalTint: '#c46a27',
               stripeColor: '#a6490e',
               secondaryColor: '#fff4e3',
-              inkColor: '#111111',
-              detailInk: '#111111',
+              inkColor: OUTLINE_INK,
+              detailInk: OUTLINE_INK,
               eyeWhite: '#ffffff',
-              pupilColor: '#111111',
+              pupilColor: OUTLINE_INK,
               noseColor: '#8c3b14'
             };
           case 'orangeTabbyWhite':
@@ -488,42 +494,43 @@
               dorsalTint: '#c46a27',
               stripeColor: '#a6490e',
               secondaryColor: '#ffffff',
-              inkColor: '#111111',
-              detailInk: '#111111',
+              inkColor: OUTLINE_INK,
+              detailInk: OUTLINE_INK,
               eyeWhite: '#ffffff',
-              pupilColor: '#111111',
+              pupilColor: OUTLINE_INK,
               noseColor: '#e5989b'
             };
           case 'calico':
             return {
               id: 'calico',
               baseColor: '#ffffff',
-              patchA: '#2d2926',
+              patchA: '#232024',
               patchB: '#e68a3c',
-              inkColor: '#111111',
-              detailInk: '#111111',
+              inkColor: OUTLINE_INK,
+              detailInk: OUTLINE_INK,
               eyeWhite: '#ffffff',
-              pupilColor: '#111111',
+              pupilColor: OUTLINE_INK,
               noseColor: '#e5989b'
             };
           case 'tuxedo':
             return {
               id: 'tuxedo',
-              baseColor: '#222226',
-              inkColor: '#111111',
-              detailInk: '#111111',
+              baseColor: '#232024',
+              inkColor: OUTLINE_INK,
+              detailInk: OUTLINE_INK,
               eyeWhite: '#ffffff',
-              pupilColor: '#111111',
+              pupilColor: OUTLINE_INK,
               noseColor: '#e5989b'
             };
           case 'black':
             return {
               id: 'black',
-              baseColor: '#222226',
-              inkColor: '#111111',
+              baseColor: '#232024',
+              highlightTint: '#353137',
+              inkColor: OUTLINE_INK,
               detailInk: '#e4e4e7',
               eyeWhite: '#ffffff',
-              pupilColor: '#111111',
+              pupilColor: OUTLINE_INK,
               noseColor: '#52525b'
             };
           case 'white':
@@ -531,10 +538,10 @@
             return {
               id: 'white',
               baseColor: '#ffffff',
-              inkColor: '#111111',
-              detailInk: '#111111',
+              inkColor: OUTLINE_INK,
+              detailInk: OUTLINE_INK,
               eyeWhite: '#ffffff',
-              pupilColor: '#111111',
+              pupilColor: OUTLINE_INK,
               noseColor: '#f4a6b8'
             };
         }
@@ -554,11 +561,7 @@
       function updatePatternButtonsUI(activeId) {
         patternBtns.forEach(btn => {
           const isMatch = btn.dataset.pattern === activeId;
-          if (isMatch) {
-            btn.className = 'pattern-btn pattern-btn-active';
-          } else {
-            btn.className = 'pattern-btn pattern-btn-inactive';
-          }
+          btn.className = isMatch ? 'pattern-btn pattern-btn-active' : 'pattern-btn pattern-btn-inactive';
         });
       }
 
@@ -671,7 +674,7 @@
       }
 
       // -------------------------------------------------------------
-      // 1. 描いている最中の超軽量1本線描画（60fps）
+      // 1. 描いている最中の超軽量1本線描画
       // -------------------------------------------------------------
       function drawRawDraftLine(points) {
         if (points.length === 0) return;
@@ -700,7 +703,7 @@
       }
 
       // -------------------------------------------------------------
-      // 2. パス整形・等間隔スプラインリサンプリング（step = 3.0px）＋法線算出
+      // 2. パス整形・等間隔リサンプリング＋背中側自動判定
       // -------------------------------------------------------------
       function buildSmoothSpine(points) {
         if (!points || points.length === 0) return [];
@@ -739,7 +742,7 @@
           ];
         }
 
-        // Chaikinコーナーカット（5回反復で非常に滑らかな中心線）
+        // Chaikinコーナーカット（5回反復で滑らかな曲線中心線）
         let smooth = filtered;
         for (let iter = 0; iter < 5; iter++) {
           const next = [smooth[0]];
@@ -798,11 +801,10 @@
             ang: 0,
             nx: 0,
             ny: -1,
-            dorsalSign: 1
+            dorsalSign: -1
           });
         }
 
-        // 前後窓を使った安定した接線・法線ベクトル
         const win = 4;
         for (let i = 0; i < resampled.length; i++) {
           const i0 = Math.max(0, i - win);
@@ -1150,10 +1152,75 @@
       }
 
       // -------------------------------------------------------------
-      // 6. 一本の滑らかな繋がった管（ポリゴンリボン）胴体描画
-      //    ★外側の黒輪郭線は [startIdx, endIdx] だけで1回ずつ厳密に描画（トゲ・切り込みゼロ）
-      //    ★内側の塗り・模様だけ隣接区間と2ポイント重ねてつなぎ目線を消去
+      // 6. 自己交差のみを検出して連続ポリゴンで描画するシームレス胴体
+      //    ★等間隔スライスを完全に廃止！
+      //    ★交差がない猫は「体全体が1枚の連続ポリゴン」なのでつなぎ目線ゼロ！
+      //    ★自己交差がある場合のみ交差ループの中間点で分割し、頭側を上レイヤーに重ねる
       // -------------------------------------------------------------
+      function findTrueIntersectionSplitIndices(spine, bodyR) {
+        const n = spine.length;
+        if (n < 20) return [];
+
+        const minSep = Math.max(12, Math.ceil((bodyR * 2.4) / 3.0));
+        const threshold = bodyR * 1.45;
+        const thresholdSq = threshold * threshold;
+
+        const crossings = [];
+        for (let i = 0; i < n - minSep; i++) {
+          for (let j = i + minSep; j < n; j++) {
+            const dx = spine[i].x - spine[j].x;
+            const dy = spine[i].y - spine[j].y;
+            const dSq = dx * dx + dy * dy;
+            if (dSq < thresholdSq) {
+              crossings.push({ i, j, dSq });
+            }
+          }
+        }
+
+        if (crossings.length === 0) return [];
+
+        // 近接する交差ペアをクラスタリングして代表交点 (i, j) を抽出
+        const clusters = [];
+        const clusterSpan = Math.max(10, Math.ceil((bodyR * 2.0) / 3.0));
+        for (let k = 0; k < crossings.length; k++) {
+          const c = crossings[k];
+          let merged = false;
+          for (let m = 0; m < clusters.length; m++) {
+            const cl = clusters[m];
+            if (Math.abs(c.i - cl.i) < clusterSpan && Math.abs(c.j - cl.j) < clusterSpan) {
+              if (c.dSq < cl.dSq) {
+                cl.i = c.i;
+                cl.j = c.j;
+                cl.dSq = c.dSq;
+              }
+              merged = true;
+              break;
+            }
+          }
+          if (!merged) {
+            clusters.push({ i: c.i, j: c.j, dSq: c.dSq });
+          }
+        }
+
+        // 各交差ループ (i..j) の中点 splitIdx を分割位置とする（交差部から最も離れた地点）
+        const splits = [];
+        for (let m = 0; m < clusters.length; m++) {
+          const mid = Math.floor((clusters[m].i + clusters[m].j) * 0.5);
+          if (mid > 4 && mid < n - 5) {
+            splits.push(mid);
+          }
+        }
+
+        splits.sort((a, b) => a - b);
+        const uniqueSplits = [];
+        for (let k = 0; k < splits.length; k++) {
+          if (uniqueSplits.length === 0 || splits[k] - uniqueSplits[uniqueSplits.length - 1] > 8) {
+            uniqueSplits.push(splits[k]);
+          }
+        }
+        return uniqueSplits;
+      }
+
       function drawContinuousRibbonBody(targetCtx, spine, bodyR, strokeW, theme) {
         const n = spine.length;
         if (n < 2) return;
@@ -1163,6 +1230,7 @@
         const dSign = spine[0].dorsalSign;
         const vSign = -dSign;
 
+        // 急カーブ内側でもエッジが折り返さないよう曲率クランプ付きで左右輪郭点を計算
         const leftPts = new Array(n);
         const rightPts = new Array(n);
         const radii = new Array(n);
@@ -1172,13 +1240,44 @@
           const neckTaper = dist < bodyR * 1.1 ? (0.86 + 0.14 * (dist / (bodyR * 1.1))) : 1.0;
           const r = bodyR * neckTaper;
           radii[i] = r;
+
+          let rLeft = r;
+          let rRight = r;
+
+          if (i > 1 && i < n - 2) {
+            const pPrev = spine[i - 2];
+            const pCurr = spine[i];
+            const pNext = spine[i + 2];
+            const v1x = pCurr.x - pPrev.x;
+            const v1y = pCurr.y - pPrev.y;
+            const v2x = pNext.x - pCurr.x;
+            const v2y = pNext.y - pCurr.y;
+            const l1 = Math.hypot(v1x, v1y);
+            const l2 = Math.hypot(v2x, v2y);
+            if (l1 > 0.1 && l2 > 0.1) {
+              const cross = v1x * v2y - v1y * v2x;
+              const dot = v1x * v2x + v1y * v2y;
+              const turnAngle = Math.atan2(cross, dot);
+              const arcLen = (l1 + l2) * 0.5;
+              if (Math.abs(turnAngle) > 0.02) {
+                const curvRadius = arcLen / Math.abs(turnAngle);
+                const maxInnerOffset = Math.max(r * 0.42, curvRadius * 0.88);
+                if (turnAngle > 0) {
+                  rLeft = Math.min(r, maxInnerOffset);
+                } else {
+                  rRight = Math.min(r, maxInnerOffset);
+                }
+              }
+            }
+          }
+
           leftPts[i] = {
-            x: spine[i].x + spine[i].nx * r,
-            y: spine[i].y + spine[i].ny * r
+            x: spine[i].x + spine[i].nx * rLeft,
+            y: spine[i].y + spine[i].ny * rLeft
           };
           rightPts[i] = {
-            x: spine[i].x - spine[i].nx * r,
-            y: spine[i].y - spine[i].ny * r
+            x: spine[i].x - spine[i].nx * rRight,
+            y: spine[i].y - spine[i].ny * rRight
           };
         }
 
@@ -1275,11 +1374,13 @@
           targetCtx.arc(c.x, c.y, r, ang - Math.PI * 0.5, ang + Math.PI * 0.5, false);
         }
 
-        // お尻側から頭側へセグメント分割して描画（交差部で頭側が上のレイヤーになる）
-        const segLen = 28;
+        // 真の自己交差がある場合のみ交差ループの中間で分割（交差がなければ1セグメント＝体全体が一枚岩）
+        const splitIndices = findTrueIntersectionSplitIndices(spine, bodyR);
+        const boundaries = [0, ...splitIndices, n - 1];
         const segments = [];
-        for (let endIdx = n - 1; endIdx > 0; endIdx -= segLen) {
-          const startIdx = Math.max(0, endIdx - segLen);
+        for (let b = boundaries.length - 2; b >= 0; b--) {
+          const startIdx = boundaries[b];
+          const endIdx = boundaries[b + 1];
           const isRearMost = endIdx === n - 1;
           segments.push({ startIdx, endIdx, isRearMost });
         }
@@ -1308,18 +1409,40 @@
             targetCtx.closePath();
           }
 
-          // 1. ベース塗りつぶし（外周輪郭線と完全に一致する区間ポリゴン）
+          // 1. ベース塗りつぶし（1枚の連続ポリゴンで一括塗りつぶし → つなぎ目線ゼロ）
           traceSegmentPolygon();
           targetCtx.fillStyle = theme.baseColor;
           targetCtx.fill();
 
-          // 2. 柄・模様を塗りポリゴン内側にクリップして描画
-          if (theme.id !== 'white' && theme.id !== 'black') {
+          // 2. 柄・マントル層（同ポリゴンにクリップして連続描画）
+          if (theme.id !== 'white') {
             targetCtx.save();
             traceSegmentPolygon();
             targetCtx.clip();
 
-            if (theme.id === 'calico') {
+            const drawStart = Math.max(0, startIdx - 2);
+            const drawEnd = Math.min(n - 1, endIdx + 2);
+
+            if (theme.id === 'black') {
+              // くろねこ用のほんのりとした背中側のツヤ
+              targetCtx.fillStyle = theme.highlightTint;
+              targetCtx.globalAlpha = 0.35;
+              targetCtx.beginPath();
+              for (let i = drawStart; i <= drawEnd; i++) {
+                const bx = spine[i].x + spine[i].nx * (dSign * bodyR * 0.85);
+                const by = spine[i].y + spine[i].ny * (dSign * bodyR * 0.85);
+                if (i === drawStart) targetCtx.moveTo(bx, by);
+                else targetCtx.lineTo(bx, by);
+              }
+              for (let i = drawEnd; i >= drawStart; i--) {
+                const mx = spine[i].x + spine[i].nx * (dSign * bodyR * 0.25);
+                const my = spine[i].y + spine[i].ny * (dSign * bodyR * 0.25);
+                targetCtx.lineTo(mx, my);
+              }
+              targetCtx.closePath();
+              targetCtx.fill();
+              targetCtx.globalAlpha = 1.0;
+            } else if (theme.id === 'calico') {
               for (let p = 0; p < patches.length; p++) {
                 const ptc = patches[p];
                 targetCtx.fillStyle = ptc.color;
@@ -1327,14 +1450,15 @@
                 targetCtx.fill();
               }
             } else if (theme.id === 'tuxedo') {
+              // ハチワレ：お腹側（約55%）を白くし、背中側（約45%）を黒く残す（お尻の先端まで連続）
               targetCtx.fillStyle = '#ffffff';
               targetCtx.beginPath();
-              for (let i = startIdx; i <= endIdx; i++) {
-                const wave = Math.sin(spine[i].dist * 0.04 + patternSeed) * bodyR * 0.22;
+              for (let i = drawStart; i <= drawEnd; i++) {
+                const wave = Math.sin(spine[i].dist * 0.04 + patternSeed) * bodyR * 0.20;
                 const offset = vSign * (bodyR * 0.05 + wave);
                 const ix = spine[i].x + spine[i].nx * offset;
                 const iy = spine[i].y + spine[i].ny * offset;
-                if (i === startIdx) targetCtx.moveTo(ix, iy);
+                if (i === drawStart) targetCtx.moveTo(ix, iy);
                 else targetCtx.lineTo(ix, iy);
               }
               if (isRearMost) {
@@ -1349,7 +1473,7 @@
                   c.y + Math.sin(c.ang) * ext + c.ny * (vSign * bodyR * 1.25)
                 );
               }
-              for (let i = endIdx; i >= startIdx; i--) {
+              for (let i = drawEnd; i >= drawStart; i--) {
                 const ox = spine[i].x + spine[i].nx * (vSign * bodyR * 1.25);
                 const oy = spine[i].y + spine[i].ny * (vSign * bodyR * 1.25);
                 targetCtx.lineTo(ox, oy);
@@ -1362,10 +1486,10 @@
               targetCtx.fillStyle = theme.dorsalTint;
               targetCtx.globalAlpha = 0.38;
               targetCtx.beginPath();
-              for (let i = startIdx; i <= endIdx; i++) {
+              for (let i = drawStart; i <= drawEnd; i++) {
                 const bx = spine[i].x + spine[i].nx * (dSign * bodyR * 1.15);
                 const by = spine[i].y + spine[i].ny * (dSign * bodyR * 1.15);
-                if (i === startIdx) targetCtx.moveTo(bx, by);
+                if (i === drawStart) targetCtx.moveTo(bx, by);
                 else targetCtx.lineTo(bx, by);
               }
               if (isRearMost) {
@@ -1380,7 +1504,7 @@
                   c.y + Math.sin(c.ang) * ext + c.ny * (vSign * bodyR * 0.05)
                 );
               }
-              for (let i = endIdx; i >= startIdx; i--) {
+              for (let i = drawEnd; i >= drawStart; i--) {
                 const mx = spine[i].x + spine[i].nx * (vSign * bodyR * 0.05);
                 const my = spine[i].y + spine[i].ny * (vSign * bodyR * 0.05);
                 targetCtx.lineTo(mx, my);
@@ -1393,12 +1517,12 @@
               const bellyRatio = theme.hasWhiteTabby ? 0.56 : 0.34;
               targetCtx.fillStyle = theme.secondaryColor;
               targetCtx.beginPath();
-              for (let i = startIdx; i <= endIdx; i++) {
+              for (let i = drawStart; i <= drawEnd; i++) {
                 const wave = Math.sin(spine[i].dist * 0.045 + patternSeed) * bodyR * 0.14;
                 const offset = vSign * (bodyR * (1.0 - bellyRatio * 2.0) + wave);
                 const ix = spine[i].x + spine[i].nx * offset;
                 const iy = spine[i].y + spine[i].ny * offset;
-                if (i === startIdx) targetCtx.moveTo(ix, iy);
+                if (i === drawStart) targetCtx.moveTo(ix, iy);
                 else targetCtx.lineTo(ix, iy);
               }
               if (isRearMost) {
@@ -1415,7 +1539,7 @@
                   c.y + Math.sin(c.ang) * ext + c.ny * (vSign * bodyR * 1.25)
                 );
               }
-              for (let i = endIdx; i >= startIdx; i--) {
+              for (let i = drawEnd; i >= drawStart; i--) {
                 const ox = spine[i].x + spine[i].nx * (vSign * bodyR * 1.25);
                 const oy = spine[i].y + spine[i].ny * (vSign * bodyR * 1.25);
                 targetCtx.lineTo(ox, oy);
@@ -1426,7 +1550,7 @@
               // 背中側から腹側へ伸びるトラ縞
               for (let k = 0; k < stripes.length; k++) {
                 const st = stripes[k];
-                if (st.idx < startIdx - 4 || st.idx > endIdx + 4) continue;
+                if (st.idx < drawStart - 4 || st.idx > drawEnd + 4) continue;
 
                 const sx0 = st.x + st.nx * (dSign * st.r * 1.1);
                 const sy0 = st.y + st.ny * (dSign * st.r * 1.1);
@@ -1472,7 +1596,7 @@
             targetCtx.restore();
           }
 
-          // 3. 左右の外周黒輪郭線を [startIdx, endIdx] の範囲で1回ずつ描画
+          // 3. 外周輪郭線（左フチ・右フチ・お尻の丸みを1回ずつ滑らかに描画）
           targetCtx.strokeStyle = theme.inkColor;
           targetCtx.lineWidth = strokeW;
           targetCtx.lineCap = 'round';
@@ -1833,30 +1957,35 @@
         redraw();
       });
 
+      // -------------------------------------------------------------
+      // 高画質1080×1080保存プレビューモーダル
+      // -------------------------------------------------------------
       function openSaveModal() {
         if (!isCatRendered || catSpine.length < 2) {
           showToast('先に長い猫を描いてね！');
           return;
         }
 
-        const safeW = Math.max(1, viewW);
-        const safeH = Math.max(1, viewH);
-        const MAX_LONG_SIDE = 1200;
-        const scaleFactor = MAX_LONG_SIDE / Math.max(safeW, safeH);
-
-        const exportW = Math.round(safeW * scaleFactor);
-        const exportH = Math.round(safeH * scaleFactor);
-
+        const EXPORT_SIZE = 1080;
         const exportCanvas = document.createElement('canvas');
-        exportCanvas.width = exportW;
-        exportCanvas.height = exportH;
+        exportCanvas.width = EXPORT_SIZE;
+        exportCanvas.height = EXPORT_SIZE;
         const eCtx = exportCanvas.getContext('2d');
 
-        eCtx.fillStyle = '#ffffff';
-        eCtx.fillRect(0, 0, exportW, exportH);
+        eCtx.fillStyle = '#fafaf7';
+        eCtx.fillRect(0, 0, EXPORT_SIZE, EXPORT_SIZE);
+
+        const safeW = Math.max(1, viewW);
+        const safeH = Math.max(1, viewH);
+        const padding = 48;
+        const availSize = EXPORT_SIZE - padding * 2;
+        const scale = Math.min(availSize / safeW, availSize / safeH);
+        const offsetX = (EXPORT_SIZE - safeW * scale) * 0.5;
+        const offsetY = (EXPORT_SIZE - safeH * scale) * 0.5;
 
         eCtx.save();
-        eCtx.scale(scaleFactor, scaleFactor);
+        eCtx.translate(offsetX, offsetY);
+        eCtx.scale(scale, scale);
         renderFullCatTo(eCtx, safeW, safeH);
         eCtx.restore();
 
