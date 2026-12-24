@@ -1561,99 +1561,95 @@
                 targetCtx.fill();
               }
             } else if (theme.id === 'tuxedo') {
-              targetCtx.fillStyle = '#ffffff';
-              targetCtx.beginPath();
+              // ハチワレ：お腹側（約55%）を白くし、背中側（約45%）を黒く残す（急カーブで自己交差しないよう太線ストローク方式で描画）
+              const bellyPts = [];
               for (let i = drawStart; i <= drawEnd; i++) {
-                const wave = Math.sin(spine[i].dist * 0.04 + seed) * bodyR * 0.20;
-                const offset = vSign * (bodyR * 0.05 + wave);
-                const ix = spine[i].x + spine[i].nx * offset;
-                const iy = spine[i].y + spine[i].ny * offset;
-                if (i === drawStart) targetCtx.moveTo(ix, iy);
-                else targetCtx.lineTo(ix, iy);
+                const wave = Math.sin(spine[i].dist * 0.04 + seed) * bodyR * 0.16;
+                const offset = vSign * (bodyR * 0.56 + wave * 0.5);
+                bellyPts.push({
+                  x: spine[i].x + spine[i].nx * offset,
+                  y: spine[i].y + spine[i].ny * offset
+                });
               }
               if (isRearMost) {
                 const c = spine[endIdx];
-                const ext = bodyR * 1.15;
-                targetCtx.lineTo(
-                  c.x + Math.cos(c.ang) * ext + c.nx * (vSign * bodyR * 0.1),
-                  c.y + Math.sin(c.ang) * ext + c.ny * (vSign * bodyR * 0.1)
-                );
-                targetCtx.lineTo(
-                  c.x + Math.cos(c.ang) * ext + c.nx * (vSign * bodyR * 1.25),
-                  c.y + Math.sin(c.ang) * ext + c.ny * (vSign * bodyR * 1.25)
-                );
+                const ext = bodyR * 1.05;
+                bellyPts.push({
+                  x: c.x + Math.cos(c.ang) * ext + c.nx * (vSign * bodyR * 0.56),
+                  y: c.y + Math.sin(c.ang) * ext + c.ny * (vSign * bodyR * 0.56)
+                });
               }
-              for (let i = drawEnd; i >= drawStart; i--) {
-                const ox = spine[i].x + spine[i].nx * (vSign * bodyR * 1.25);
-                const oy = spine[i].y + spine[i].ny * (vSign * bodyR * 1.25);
-                targetCtx.lineTo(ox, oy);
+              if (bellyPts.length >= 2) {
+                targetCtx.strokeStyle = '#ffffff';
+                targetCtx.lineWidth = bodyR * 1.18;
+                targetCtx.lineCap = 'round';
+                targetCtx.lineJoin = 'round';
+                targetCtx.beginPath();
+                targetCtx.moveTo(bellyPts[0].x, bellyPts[0].y);
+                traceSmoothChain(targetCtx, bellyPts, 0, bellyPts.length - 1, false);
+                targetCtx.stroke();
               }
-              targetCtx.closePath();
-              targetCtx.fill();
             } else if (isTabbyTheme(theme)) {
-              targetCtx.save();
-              targetCtx.fillStyle = theme.dorsalTint;
-              targetCtx.globalAlpha = 0.38;
-              targetCtx.beginPath();
+              // 背中側の濃い毛並み陰影（太線ストローク方式で急カーブの穴あき防止）
+              const dorsalPts = [];
               for (let i = drawStart; i <= drawEnd; i++) {
-                const bx = spine[i].x + spine[i].nx * (dSign * bodyR * 1.15);
-                const by = spine[i].y + spine[i].ny * (dSign * bodyR * 1.15);
-                if (i === drawStart) targetCtx.moveTo(bx, by);
-                else targetCtx.lineTo(bx, by);
+                dorsalPts.push({
+                  x: spine[i].x + spine[i].nx * (dSign * bodyR * 0.58),
+                  y: spine[i].y + spine[i].ny * (dSign * bodyR * 0.58)
+                });
               }
               if (isRearMost) {
                 const c = spine[endIdx];
-                const ext = bodyR * 1.15;
-                targetCtx.lineTo(
-                  c.x + Math.cos(c.ang) * ext + c.nx * (dSign * bodyR * 1.15),
-                  c.y + Math.sin(c.ang) * ext + c.ny * (dSign * bodyR * 1.15)
-                );
-                targetCtx.lineTo(
-                  c.x + Math.cos(c.ang) * ext + c.nx * (vSign * bodyR * 0.05),
-                  c.y + Math.sin(c.ang) * ext + c.ny * (vSign * bodyR * 0.05)
-                );
+                const ext = bodyR * 1.05;
+                dorsalPts.push({
+                  x: c.x + Math.cos(c.ang) * ext + c.nx * (dSign * bodyR * 0.58),
+                  y: c.y + Math.sin(c.ang) * ext + c.ny * (dSign * bodyR * 0.58)
+                });
               }
-              for (let i = drawEnd; i >= drawStart; i--) {
-                const mx = spine[i].x + spine[i].nx * (vSign * bodyR * 0.05);
-                const my = spine[i].y + spine[i].ny * (vSign * bodyR * 0.05);
-                targetCtx.lineTo(mx, my);
+              if (dorsalPts.length >= 2) {
+                targetCtx.save();
+                targetCtx.strokeStyle = theme.dorsalTint;
+                targetCtx.globalAlpha = 0.36;
+                targetCtx.lineWidth = bodyR * 1.15;
+                targetCtx.lineCap = 'round';
+                targetCtx.lineJoin = 'round';
+                targetCtx.beginPath();
+                targetCtx.moveTo(dorsalPts[0].x, dorsalPts[0].y);
+                traceSmoothChain(targetCtx, dorsalPts, 0, dorsalPts.length - 1, false);
+                targetCtx.stroke();
+                targetCtx.restore();
               }
-              targetCtx.closePath();
-              targetCtx.fill();
-              targetCtx.restore();
 
+              // お腹側の明るい毛並み・白毛（太線ストローク方式で急カーブの穴あき防止）
               const bellyRatio = theme.hasWhiteTabby ? 0.56 : 0.34;
-              targetCtx.fillStyle = theme.secondaryColor;
-              targetCtx.beginPath();
+              const bellyOffset = vSign * (bodyR * (1.0 - bellyRatio));
+              const bellyStrokeW = bodyR * (bellyRatio * 2.08);
+              const tabbyBellyPts = [];
               for (let i = drawStart; i <= drawEnd; i++) {
-                const wave = Math.sin(spine[i].dist * 0.045 + seed) * bodyR * 0.14;
-                const offset = vSign * (bodyR * (1.0 - bellyRatio * 2.0) + wave);
-                const ix = spine[i].x + spine[i].nx * offset;
-                const iy = spine[i].y + spine[i].ny * offset;
-                if (i === drawStart) targetCtx.moveTo(ix, iy);
-                else targetCtx.lineTo(ix, iy);
+                const wave = Math.sin(spine[i].dist * 0.045 + seed) * bodyR * 0.12;
+                tabbyBellyPts.push({
+                  x: spine[i].x + spine[i].nx * (bellyOffset + wave * 0.5),
+                  y: spine[i].y + spine[i].ny * (bellyOffset + wave * 0.5)
+                });
               }
               if (isRearMost) {
                 const c = spine[endIdx];
-                const ext = bodyR * 1.15;
-                const endWave = Math.sin((c.dist + ext) * 0.045 + seed) * bodyR * 0.14;
-                const endOffset = vSign * (bodyR * (1.0 - bellyRatio * 2.0) + endWave);
-                targetCtx.lineTo(
-                  c.x + Math.cos(c.ang) * ext + c.nx * endOffset,
-                  c.y + Math.sin(c.ang) * ext + c.ny * endOffset
-                );
-                targetCtx.lineTo(
-                  c.x + Math.cos(c.ang) * ext + c.nx * (vSign * bodyR * 1.25),
-                  c.y + Math.sin(c.ang) * ext + c.ny * (vSign * bodyR * 1.25)
-                );
+                const ext = bodyR * 1.05;
+                tabbyBellyPts.push({
+                  x: c.x + Math.cos(c.ang) * ext + c.nx * bellyOffset,
+                  y: c.y + Math.sin(c.ang) * ext + c.ny * bellyOffset
+                });
               }
-              for (let i = drawEnd; i >= drawStart; i--) {
-                const ox = spine[i].x + spine[i].nx * (vSign * bodyR * 1.25);
-                const oy = spine[i].y + spine[i].ny * (vSign * bodyR * 1.25);
-                targetCtx.lineTo(ox, oy);
+              if (tabbyBellyPts.length >= 2) {
+                targetCtx.strokeStyle = theme.secondaryColor;
+                targetCtx.lineWidth = bellyStrokeW;
+                targetCtx.lineCap = 'round';
+                targetCtx.lineJoin = 'round';
+                targetCtx.beginPath();
+                targetCtx.moveTo(tabbyBellyPts[0].x, tabbyBellyPts[0].y);
+                traceSmoothChain(targetCtx, tabbyBellyPts, 0, tabbyBellyPts.length - 1, false);
+                targetCtx.stroke();
               }
-              targetCtx.closePath();
-              targetCtx.fill();
 
               for (let k = 0; k < stripes.length; k++) {
                 const st = stripes[k];
