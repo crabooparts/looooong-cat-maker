@@ -1728,9 +1728,28 @@
       // -------------------------------------------------------------
       // 7. お顔（ヒゲなし・平らめおでこ・左右非対称耳・左右反転対称の縦瞳孔目・鼻にぴったりつく「人」の字口元）
       // -------------------------------------------------------------
-      function drawMirroredEye(targetCtx, unscaledStroke, theme) {
+      function drawMirroredEye(targetCtx, unscaledStroke, theme, blinkAmount = 0) {
         targetCtx.save();
         targetCtx.rotate(-0.14);
+
+        if (blinkAmount > 0.55) {
+          // 瞬き（閉じたかわいい目）
+          targetCtx.strokeStyle = theme.detailInk;
+          targetCtx.lineWidth = unscaledStroke * 1.05;
+          targetCtx.lineCap = 'round';
+          targetCtx.lineJoin = 'round';
+
+          targetCtx.beginPath();
+          targetCtx.moveTo(-6.8, -0.4);
+          targetCtx.quadraticCurveTo(0, 3.2, 6.8, 0.2);
+          targetCtx.stroke();
+
+          targetCtx.restore();
+          return;
+        }
+
+        const openScaleY = Math.max(0.18, 1 - blinkAmount * 1.45);
+        targetCtx.scale(1, openScaleY);
 
         targetCtx.fillStyle = theme.eyeWhite;
         targetCtx.strokeStyle = theme.inkColor;
@@ -1750,7 +1769,7 @@
         targetCtx.restore();
       }
 
-      function drawReferenceHead(targetCtx, spine, bodyR, strokeW, theme, seed) {
+      function drawReferenceHead(targetCtx, spine, bodyR, strokeW, theme, seed, blinkAmount = 0) {
         const startPt = spine[0];
         const startAng = startPt.ang;
 
@@ -1867,13 +1886,13 @@
 
         targetCtx.save();
         targetCtx.translate(-14.2, -1.2);
-        drawMirroredEye(targetCtx, unscaledStroke, theme);
+        drawMirroredEye(targetCtx, unscaledStroke, theme, blinkAmount);
         targetCtx.restore();
 
         targetCtx.save();
         targetCtx.translate(12.2, -3.6);
         targetCtx.scale(-1, 1);
-        drawMirroredEye(targetCtx, unscaledStroke, theme);
+        drawMirroredEye(targetCtx, unscaledStroke, theme, blinkAmount);
         targetCtx.restore();
 
         const noseX = -0.6;
@@ -1912,7 +1931,7 @@
       // -------------------------------------------------------------
       // 猫1匹＆全猫の統合レンダリング（奥側の手足＆後ろ脚2本は胴体の後ろレイヤー）
       // -------------------------------------------------------------
-      function renderSingleCatTo(targetCtx, cat, targetW, targetH) {
+      function renderSingleCatTo(targetCtx, cat, targetW, targetH, blinkAmount = 0) {
         if (!cat || !cat.spine || cat.spine.length < 2) return;
 
         const theme = getPatternTheme(cat.pattern);
@@ -1926,12 +1945,13 @@
         drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, true);
         drawContinuousRibbonBody(targetCtx, cat.spine, bodyR, sw, theme, seed);
         drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, false);
-        drawReferenceHead(targetCtx, cat.spine, bodyR, sw, theme, seed);
+        drawReferenceHead(targetCtx, cat.spine, bodyR, sw, theme, seed, blinkAmount);
       }
 
-      function renderAllCatsTo(targetCtx, targetW, targetH) {
+      function renderAllCatsTo(targetCtx, targetW, targetH, animateBlink = false) {
         for (let i = 0; i < cats.length; i++) {
-          renderSingleCatTo(targetCtx, cats[i], targetW, targetH);
+          const blinkAmount = animateBlink ? (cats[i].blinkAmount || 0) : 0;
+          renderSingleCatTo(targetCtx, cats[i], targetW, targetH, blinkAmount);
         }
       }
 
@@ -1960,7 +1980,7 @@
         }
 
         if (cats.length > 0) {
-          renderAllCatsTo(ctx, viewW, viewH);
+          renderAllCatsTo(ctx, viewW, viewH, true);
         }
 
         if (isDrawing) {
@@ -1969,7 +1989,59 @@
       }
 
       // -------------------------------------------------------------
-      // ポインター・タッチ入力処理（複数本の重ね描き対応）
+      // 瞬きアニメーションループ（各猫が自然な間隔でランダムに瞬き）
+      // -------------------------------------------------------------
+      let lastAnimTime = performance.now();
+      function updateBlinkLoop(now) {
+        const dt = Math.min(0.1, (now - lastAnimTime) / 1000);
+        lastAnimTime = now;
+
+        let needsRedraw = false;
+        for (let i = 0; i < cats.length; i++) {
+          const cat = cats[i];
+          if (cat.nextBlinkIn === undefined) {
+            cat.nextBlinkIn = 1.2 + Math.random() * 2.8;
+            cat.blinkPhase = 0;
+            cat.blinkAmount = 0;
+            cat.doubleBlink = false;
+          }
+
+          if (cat.blinkPhase > 0) {
+            // 瞬き進行中（約0.18秒で閉じて開く）
+            cat.blinkPhase += dt / 0.18;
+            if (cat.blinkPhase >= 1) {
+              cat.blinkPhase = 0;
+              cat.blinkAmount = 0;
+              if (cat.doubleBlink) {
+                cat.doubleBlink = false;
+                cat.nextBlinkIn = 0.12;
+              } else {
+                cat.nextBlinkIn = 2.0 + Math.random() * 3.6;
+              }
+            } else {
+              cat.blinkAmount = Math.sin(cat.blinkPhase * Math.PI);
+            }
+            needsRedraw = true;
+          } else {
+            cat.nextBlinkIn -= dt;
+            if (cat.nextBlinkIn <= 0) {
+              cat.blinkPhase = 0.001;
+              cat.doubleBlink = Math.random() < 0.22;
+              needsRedraw = true;
+            }
+          }
+        }
+
+        if (needsRedraw && !isDrawing) {
+          redraw();
+        }
+
+        requestAnimationFrame(updateBlinkLoop);
+      }
+      requestAnimationFrame(updateBlinkLoop);
+
+      // -------------------------------------------------------------
+      // ポインター・タッチ入力処理（複数本重ね描き対応）
       // -------------------------------------------------------------
       function getCanvasCoords(e) {
         const rect = canvas.getBoundingClientRect();
@@ -2028,7 +2100,11 @@
           spine,
           pattern: currentPattern,
           seed: patternSeed,
-          strokeWidth
+          strokeWidth,
+          nextBlinkIn: 0.9 + Math.random() * 2.4,
+          blinkPhase: 0,
+          blinkAmount: 0,
+          doubleBlink: false
         });
 
         patternSeed += 31;
