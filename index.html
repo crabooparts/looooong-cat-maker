@@ -338,6 +338,7 @@
       let isDrawing = false;
       let rawPoints = [];
       let cats = [];
+      let fleeingCats = [];
 
       let currentPattern = 'white';
       let patternSeed = 101;
@@ -1053,7 +1054,7 @@
       // -------------------------------------------------------------
       // 4. 後ろ足（2本：お尻側に寄せ、両方とも胴体の後ろレイヤーで描画）
       // -------------------------------------------------------------
-      function drawReferenceHindLeg(targetCtx, spine, bodyR, strokeW, theme, seed, isFarSide = false) {
+      function drawReferenceHindLeg(targetCtx, spine, bodyR, strokeW, theme, seed, isFarSide = false, runPhase = 0) {
         const n = spine.length;
         const baseIdx = Math.max(0, n - 3);
         const legIdx = isFarSide ? Math.max(0, baseIdx - 2) : baseIdx;
@@ -1074,6 +1075,10 @@
 
         targetCtx.save();
         targetCtx.translate(attachX, attachY);
+        if (runPhase !== 0) {
+          const swing = Math.sin(runPhase + (isFarSide ? Math.PI * 0.85 : 0)) * 0.52;
+          targetCtx.rotate(swing);
+        }
         targetCtx.scale(s * faceDir * (isFarSide ? 0.94 : 1), s * (isFarSide ? 0.94 : 1));
 
         function traceHindLegPath() {
@@ -1136,7 +1141,7 @@
       // -------------------------------------------------------------
       // 5. 前足（2本：向こう側は胴体の後ろレイヤー、手前側は胴体の前レイヤー）
       // -------------------------------------------------------------
-      function drawReferenceFrontLeg(targetCtx, spine, bodyR, strokeW, theme, seed, isFarSide = false) {
+      function drawReferenceFrontLeg(targetCtx, spine, bodyR, strokeW, theme, seed, isFarSide = false, runPhase = 0) {
         const n = spine.length;
         const baseIdx = Math.min(n - 1, 5);
         const legIdx = isFarSide ? Math.max(0, baseIdx - 2) : baseIdx;
@@ -1157,6 +1162,10 @@
 
         targetCtx.save();
         targetCtx.translate(attachX, attachY);
+        if (runPhase !== 0) {
+          const swing = Math.sin(runPhase + (isFarSide ? 0 : Math.PI * 0.85)) * 0.58;
+          targetCtx.rotate(swing);
+        }
         targetCtx.scale(s * faceDir * (isFarSide ? 0.94 : 1), s * (isFarSide ? 0.94 : 1));
 
         function traceFrontLegPath() {
@@ -1539,12 +1548,12 @@
             targetCtx.closePath();
           }
 
-          // 1. ベース塗りつぶし（継ぎ目線が出ないよう純粋な面塗りのみ実施）
+          // 1. ベース塗りつぶし
           traceSegmentPolygon();
           targetCtx.fillStyle = theme.baseColor;
           targetCtx.fill();
 
-          // 2. 柄・マントル層（同ポリゴンにクリップして連続描画）
+          // 2. 柄・マントル層
           if (theme.id !== 'white' && theme.id !== 'black') {
             targetCtx.save();
             traceSegmentPolygon();
@@ -1561,7 +1570,6 @@
                 targetCtx.fill();
               }
             } else if (theme.id === 'tuxedo') {
-              // ハチワレ：お腹側（約55%）を白くし、背中側（約45%）を黒く残す（急カーブで自己交差しないよう太線ストローク方式で描画）
               const bellyPts = [];
               for (let i = drawStart; i <= drawEnd; i++) {
                 const wave = Math.sin(spine[i].dist * 0.04 + seed) * bodyR * 0.16;
@@ -1590,7 +1598,6 @@
                 targetCtx.stroke();
               }
             } else if (isTabbyTheme(theme)) {
-              // 背中側の濃い毛並み陰影（太線ストローク方式で急カーブの穴あき防止）
               const dorsalPts = [];
               for (let i = drawStart; i <= drawEnd; i++) {
                 dorsalPts.push({
@@ -1620,7 +1627,6 @@
                 targetCtx.restore();
               }
 
-              // お腹側の明るい毛並み・白毛（太線ストローク方式で急カーブの穴あき防止）
               const bellyRatio = theme.hasWhiteTabby ? 0.56 : 0.34;
               const bellyOffset = vSign * (bodyR * (1.0 - bellyRatio));
               const bellyStrokeW = bodyR * (bellyRatio * 2.08);
@@ -1699,7 +1705,7 @@
             targetCtx.restore();
           }
 
-          // 3. 外周輪郭線（左右フチとお尻の丸みを滑らかなベジェ曲線で描画）
+          // 3. 外周輪郭線
           targetCtx.strokeStyle = theme.inkColor;
           targetCtx.lineWidth = strokeW;
           targetCtx.lineCap = 'round';
@@ -1726,14 +1732,13 @@
       }
 
       // -------------------------------------------------------------
-      // 7. お顔（ヒゲなし・平らめおでこ・左右非対称耳・左右反転対称の縦瞳孔目・鼻にぴったりつく「人」の字口元）
+      // 7. お顔
       // -------------------------------------------------------------
       function drawMirroredEye(targetCtx, unscaledStroke, theme, blinkAmount = 0) {
         targetCtx.save();
         targetCtx.rotate(-0.14);
 
         if (blinkAmount > 0.55) {
-          // 瞬き（閉じたかわいい目）
           targetCtx.strokeStyle = theme.detailInk;
           targetCtx.lineWidth = unscaledStroke * 1.05;
           targetCtx.lineCap = 'round';
@@ -1931,7 +1936,7 @@
       // -------------------------------------------------------------
       // 猫1匹＆全猫の統合レンダリング（奥側の手足＆後ろ脚2本は胴体の後ろレイヤー）
       // -------------------------------------------------------------
-      function renderSingleCatTo(targetCtx, cat, targetW, targetH, blinkAmount = 0) {
+      function renderSingleCatTo(targetCtx, cat, targetW, targetH, blinkAmount = 0, runPhase = 0) {
         if (!cat || !cat.spine || cat.spine.length < 2) return;
 
         const theme = getPatternTheme(cat.pattern);
@@ -1940,18 +1945,30 @@
         const bodyR = getBodyRadius(targetW, targetH, sw);
 
         drawReferenceTail(targetCtx, cat.spine, bodyR, sw, theme, seed);
-        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, true);
-        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, false);
-        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, true);
+        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, true, runPhase);
+        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, false, runPhase);
+        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, true, runPhase);
         drawContinuousRibbonBody(targetCtx, cat.spine, bodyR, sw, theme, seed);
-        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, false);
+        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, false, runPhase);
         drawReferenceHead(targetCtx, cat.spine, bodyR, sw, theme, seed, blinkAmount);
       }
 
       function renderAllCatsTo(targetCtx, targetW, targetH, animateBlink = false) {
         for (let i = 0; i < cats.length; i++) {
           const blinkAmount = animateBlink ? (cats[i].blinkAmount || 0) : 0;
-          renderSingleCatTo(targetCtx, cats[i], targetW, targetH, blinkAmount);
+          renderSingleCatTo(targetCtx, cats[i], targetW, targetH, blinkAmount, 0);
+        }
+      }
+
+      // 逃走中の猫を描画（頭側の胴体の方向に向かってレールをたどりながらダッシュ）
+      function renderFleeingCatsTo(targetCtx, targetW, targetH) {
+        for (let i = 0; i < fleeingCats.length; i++) {
+          const fc = fleeingCats[i];
+          const bounceY = -Math.abs(Math.sin(fc.runPhase * 0.5)) * 6;
+          targetCtx.save();
+          targetCtx.translate(0, bounceY);
+          renderSingleCatTo(targetCtx, fc.cat, targetW, targetH, 0, fc.runPhase);
+          targetCtx.restore();
         }
       }
 
@@ -1974,9 +1991,13 @@
       function redraw() {
         ctx.clearRect(0, 0, viewW, viewH);
 
-        if (cats.length === 0 && !isDrawing) {
+        if (cats.length === 0 && fleeingCats.length === 0 && !isDrawing) {
           drawDottedLoopGuide();
           return;
+        }
+
+        if (fleeingCats.length > 0) {
+          renderFleeingCatsTo(ctx, viewW, viewH);
         }
 
         if (cats.length > 0) {
@@ -1989,7 +2010,41 @@
       }
 
       // -------------------------------------------------------------
-      // 瞬きアニメーションループ（各猫が自然な間隔でランダムに瞬き）
+      // 猫を頭側の胴体の方向に向かって走らせて逃がすヘルパー
+      // -------------------------------------------------------------
+      function triggerCatFlee(cat, delay = 0) {
+        if (!cat || !cat.spine || cat.spine.length < 2) return;
+
+        // 頭側の進行方向（spine[1] -> spine[0] の向き）を取得
+        const p0 = cat.spine[0];
+        const p1 = cat.spine[1];
+        let dirX = p0.x - p1.x;
+        let dirY = p0.y - p1.y;
+        const len = Math.hypot(dirX, dirY);
+        if (len > 0.001) {
+          dirX /= len;
+          dirY /= len;
+        } else {
+          dirX = -Math.cos(p0.ang);
+          dirY = -Math.sin(p0.ang);
+        }
+
+        const exitDist = Math.hypot(viewW, viewH) + 220;
+
+        fleeingCats.push({
+          cat,
+          dirX,
+          dirY,
+          traveled: 0,
+          maxDist: exitDist,
+          speed: 0,
+          runPhase: 0.01,
+          delay
+        });
+      }
+
+      // -------------------------------------------------------------
+      // 瞬き＆逃走アニメーションループ
       // -------------------------------------------------------------
       let lastAnimTime = performance.now();
       function updateBlinkLoop(now) {
@@ -1997,6 +2052,84 @@
         lastAnimTime = now;
 
         let needsRedraw = false;
+
+        // 逃走中の猫の移動（描いた胴体の軌跡を頭方向へたどり、そのまま頭向きに直進して画面外へ）
+        if (fleeingCats.length > 0) {
+          for (let i = fleeingCats.length - 1; i >= 0; i--) {
+            const fc = fleeingCats[i];
+            if (fc.delay > 0) {
+              fc.delay -= dt;
+              continue;
+            }
+            fc.speed = Math.min(2500, fc.speed + 3800 * dt);
+            const stepMove = Math.max(460, fc.speed) * dt;
+            fc.traveled += stepMove;
+            fc.runPhase += dt * 36;
+
+            const sp = fc.cat.spine;
+            const n = sp.length;
+            const totalLen = sp[n - 1].totalLen;
+            const stepPx = 3.0;
+            const shiftPts = Math.max(1, Math.round(stepMove / stepPx));
+
+            const basePoints = sp.map(p => ({ x: p.x, y: p.y }));
+            const nextPoints = new Array(n);
+
+            for (let k = 0; k < n; k++) {
+              const targetIdx = k - shiftPts;
+              if (targetIdx >= 0) {
+                nextPoints[k] = { x: basePoints[targetIdx].x, y: basePoints[targetIdx].y };
+              } else {
+                const extraDist = -targetIdx * stepPx;
+                nextPoints[k] = {
+                  x: basePoints[0].x + fc.dirX * extraDist,
+                  y: basePoints[0].y + fc.dirY * extraDist
+                };
+              }
+            }
+
+            const preservedDorsalSign = sp[0].dorsalSign;
+            let accDist = 0;
+            for (let k = 0; k < n; k++) {
+              if (k > 0) {
+                accDist += Math.hypot(nextPoints[k].x - nextPoints[k - 1].x, nextPoints[k].y - nextPoints[k - 1].y);
+              }
+              const i0 = Math.max(0, k - 3);
+              const i1 = Math.min(n - 1, k + 3);
+              const dx = nextPoints[i1].x - nextPoints[i0].x;
+              const dy = nextPoints[i1].y - nextPoints[i0].y;
+              const ang = Math.atan2(dy, dx);
+              sp[k].x = nextPoints[k].x;
+              sp[k].y = nextPoints[k].y;
+              sp[k].dist = accDist;
+              sp[k].totalLen = totalLen;
+              sp[k].ang = ang;
+              sp[k].nx = -Math.sin(ang);
+              sp[k].ny = Math.cos(ang);
+              sp[k].dorsalSign = preservedDorsalSign;
+            }
+
+            const margin = 180;
+            let allOut = true;
+            for (let k = 0; k < n; k += 3) {
+              if (
+                sp[k].x >= -margin &&
+                sp[k].x <= viewW + margin &&
+                sp[k].y >= -margin &&
+                sp[k].y <= viewH + margin
+              ) {
+                allOut = false;
+                break;
+              }
+            }
+
+            if (allOut || fc.traveled >= fc.maxDist + totalLen) {
+              fleeingCats.splice(i, 1);
+            }
+          }
+          needsRedraw = true;
+        }
+
         for (let i = 0; i < cats.length; i++) {
           const cat = cats[i];
           if (cat.nextBlinkIn === undefined) {
@@ -2007,7 +2140,6 @@
           }
 
           if (cat.blinkPhase > 0) {
-            // 瞬き進行中（約0.18秒で閉じて開く）
             cat.blinkPhase += dt / 0.18;
             if (cat.blinkPhase >= 1) {
               cat.blinkPhase = 0;
@@ -2124,7 +2256,6 @@
 
       // -------------------------------------------------------------
       // 柄ボタン・太さ・1つ戻す・消す・保存モーダルコントロール
-      // （先に柄と太さを選んでから描く仕様）
       // -------------------------------------------------------------
       patternBtns.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2151,7 +2282,8 @@
           return;
         }
         if (cats.length > 0) {
-          cats.pop();
+          const removedCat = cats.pop();
+          triggerCatFlee(removedCat, 0);
           updateLengthBadge();
           redraw();
         }
@@ -2160,7 +2292,13 @@
       clearBtn.addEventListener('click', () => {
         isDrawing = false;
         rawPoints = [];
-        cats = [];
+        if (cats.length > 0) {
+          const toFlee = cats.slice().reverse();
+          cats = [];
+          for (let i = 0; i < toFlee.length; i++) {
+            triggerCatFlee(toFlee[i], i * 0.06);
+          }
+        }
         lengthBadge.textContent = '0.0m';
         redraw();
       });
