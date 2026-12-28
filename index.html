@@ -57,17 +57,28 @@
     .pattern-btn {
       min-width: 0;
       width: 100%;
-      padding: 7px 2px;
+      padding: 8px 2px;
       border-radius: 9999px;
       font-size: 11.5px;
       line-height: 1.1;
-      font-weight: 800;
+      font-weight: 900;
       white-space: nowrap;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      position: relative;
+      overflow: hidden;
+      color: var(--accent-purple);
+      text-shadow:
+        0 1.2px 0 #ffffff,
+        0 -1.2px 0 #ffffff,
+        1.2px 0 0 #ffffff,
+        -1.2px 0 0 #ffffff,
+        1px 1px 0 #ffffff,
+        -1px -1px 0 #ffffff,
+        1px -1px 0 #ffffff,
+        -1px 1px 0 #ffffff;
+      transition: transform 0.1s ease, box-shadow 0.12s ease, border-color 0.12s ease, filter 0.12s ease;
       cursor: pointer;
     }
 
@@ -76,28 +87,115 @@
     }
 
     .pattern-btn-active {
-      background-color: var(--sub-green);
-      color: var(--accent-purple);
-      border: 2px solid var(--accent-purple);
-      box-shadow: 0 2px 6px rgba(96, 68, 97, 0.22);
+      border: 2.5px solid var(--accent-purple);
+      box-shadow: 0 0 0 2px #b9cdbf, 0 3px 8px rgba(96, 68, 97, 0.35);
+      transform: translateY(-1px);
+      z-index: 1;
     }
 
     .pattern-btn-inactive {
-      background-color: rgba(255, 255, 255, 0.74);
-      color: var(--accent-purple);
-      border: 1.5px solid rgba(96, 68, 97, 0.24);
+      border: 1.5px solid rgba(96, 68, 97, 0.45);
+      opacity: 0.9;
     }
 
     .pattern-btn-inactive:hover {
-      background-color: rgba(185, 205, 191, 0.55);
       border-color: var(--accent-purple);
+      opacity: 1;
+      filter: brightness(1.03);
     }
 
-    .pattern-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 9999px;
-      flex-shrink: 0;
+    /* 各猫柄のボタン背景デザイン */
+    .pat-white {
+      background-color: #ffffff;
+    }
+
+    .pat-calico {
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(circle at 18% 28%, #232024 0 24%, transparent 25%),
+        radial-gradient(circle at 82% 72%, #e68a3c 0 27%, transparent 28%),
+        radial-gradient(circle at 76% 18%, #232024 0 15%, transparent 16%),
+        radial-gradient(circle at 26% 84%, #e68a3c 0 17%, transparent 18%);
+    }
+
+    .pat-brownTabby {
+      background-color: #9c7a54;
+      background-image: repeating-linear-gradient(
+        105deg,
+        transparent 0px,
+        transparent 6px,
+        rgba(54, 34, 17, 0.58) 6px,
+        rgba(54, 34, 17, 0.58) 9.5px
+      );
+    }
+
+    .pat-silverTabby {
+      background-color: #9aa0a6;
+      background-image: repeating-linear-gradient(
+        105deg,
+        transparent 0px,
+        transparent 6px,
+        rgba(42, 47, 55, 0.58) 6px,
+        rgba(42, 47, 55, 0.58) 9.5px
+      );
+    }
+
+    .pat-orangeTabby {
+      background-color: #e59246;
+      background-image: repeating-linear-gradient(
+        105deg,
+        transparent 0px,
+        transparent 6px,
+        rgba(166, 73, 14, 0.55) 6px,
+        rgba(166, 73, 14, 0.55) 9.5px
+      );
+    }
+
+    .pat-black {
+      background-color: #28262b;
+    }
+
+    .pat-tuxedo {
+      background:
+        linear-gradient(150deg, #232024 0 48%, transparent 49%),
+        linear-gradient(210deg, #232024 0 48%, transparent 49%),
+        #ffffff;
+    }
+
+    .pat-brownTabbyWhite {
+      background:
+        linear-gradient(180deg, transparent 0 54%, #ffffff 55%),
+        repeating-linear-gradient(
+          105deg,
+          #9c7a54 0px,
+          #9c7a54 6px,
+          #5c3e20 6px,
+          #5c3e20 9.5px
+        );
+    }
+
+    .pat-silverTabbyWhite {
+      background:
+        linear-gradient(180deg, transparent 0 54%, #ffffff 55%),
+        repeating-linear-gradient(
+          105deg,
+          #9aa0a6 0px,
+          #9aa0a6 6px,
+          #4c525c 6px,
+          #4c525c 9.5px
+        );
+    }
+
+    .pat-orangeTabbyWhite {
+      background:
+        linear-gradient(180deg, transparent 0 54%, #ffffff 55%),
+        repeating-linear-gradient(
+          105deg,
+          #e59246 0px,
+          #e59246 6px,
+          #b85718 6px,
+          #b85718 9.5px
+        );
     }
 
     /* カスタムレンジスライダー */
@@ -181,45 +279,35 @@
 
       <!-- 5列×2段の柄選択グリッド -->
       <div class="pattern-grid">
-        <button type="button" data-pattern="white" class="pattern-btn pattern-btn-active">
-          <span class="pattern-dot bg-white border border-[#604461]"></span>
+        <button type="button" data-pattern="white" class="pattern-btn pat-white pattern-btn-active">
           <span>しろねこ</span>
         </button>
-        <button type="button" data-pattern="calico" class="pattern-btn pattern-btn-inactive">
-          <span class="pattern-dot bg-gradient-to-tr from-[#232024] via-white to-[#e68a3c] border border-[#604461]/50"></span>
+        <button type="button" data-pattern="calico" class="pattern-btn pat-calico pattern-btn-inactive">
           <span>ミケ</span>
         </button>
-        <button type="button" data-pattern="brownTabby" class="pattern-btn pattern-btn-inactive">
-          <span class="pattern-dot bg-[#9c7a54] border border-[#604461]/50"></span>
+        <button type="button" data-pattern="brownTabby" class="pattern-btn pat-brownTabby pattern-btn-inactive">
           <span>キジトラ</span>
         </button>
-        <button type="button" data-pattern="silverTabby" class="pattern-btn pattern-btn-inactive">
-          <span class="pattern-dot bg-[#9aa0a6] border border-[#604461]/50"></span>
+        <button type="button" data-pattern="silverTabby" class="pattern-btn pat-silverTabby pattern-btn-inactive">
           <span>サバトラ</span>
         </button>
-        <button type="button" data-pattern="orangeTabby" class="pattern-btn pattern-btn-inactive">
-          <span class="pattern-dot bg-[#e59246] border border-[#604461]/50"></span>
+        <button type="button" data-pattern="orangeTabby" class="pattern-btn pat-orangeTabby pattern-btn-inactive">
           <span>茶トラ</span>
         </button>
 
-        <button type="button" data-pattern="black" class="pattern-btn pattern-btn-inactive">
-          <span class="pattern-dot bg-[#232024] border border-[#604461]"></span>
+        <button type="button" data-pattern="black" class="pattern-btn pat-black pattern-btn-inactive">
           <span>くろねこ</span>
         </button>
-        <button type="button" data-pattern="tuxedo" class="pattern-btn pattern-btn-inactive">
-          <span class="pattern-dot bg-gradient-to-r from-[#232024] 50% to-white 50% border border-[#604461]/50"></span>
+        <button type="button" data-pattern="tuxedo" class="pattern-btn pat-tuxedo pattern-btn-inactive">
           <span>ハチワレ</span>
         </button>
-        <button type="button" data-pattern="brownTabbyWhite" class="pattern-btn pattern-btn-inactive">
-          <span class="pattern-dot bg-gradient-to-b from-[#9c7a54] 55% to-white 55% border border-[#604461]/50"></span>
+        <button type="button" data-pattern="brownTabbyWhite" class="pattern-btn pat-brownTabbyWhite pattern-btn-inactive">
           <span>キジシロ</span>
         </button>
-        <button type="button" data-pattern="silverTabbyWhite" class="pattern-btn pattern-btn-inactive">
-          <span class="pattern-dot bg-gradient-to-b from-[#9aa0a6] 55% to-white 55% border border-[#604461]/50"></span>
+        <button type="button" data-pattern="silverTabbyWhite" class="pattern-btn pat-silverTabbyWhite pattern-btn-inactive">
           <span>サバシロ</span>
         </button>
-        <button type="button" data-pattern="orangeTabbyWhite" class="pattern-btn pattern-btn-inactive">
-          <span class="pattern-dot bg-gradient-to-b from-[#e59246] 55% to-white 55% border border-[#604461]/50"></span>
+        <button type="button" data-pattern="orangeTabbyWhite" class="pattern-btn pat-orangeTabbyWhite pattern-btn-inactive">
           <span>茶シロ</span>
         </button>
       </div>
@@ -233,6 +321,7 @@
   <!-- メインキャンバス領域 -->
   <main id="canvasContainer" class="flex-1 min-h-0 w-full relative bg-[#fafaf7] overflow-hidden">
     <canvas id="catCanvas"></canvas>
+    <canvas id="draftCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
   </main>
 
   <!-- 下部操作パネル -->
@@ -312,6 +401,8 @@
     (function () {
       const canvas = document.getElementById('catCanvas');
       const ctx = canvas.getContext('2d');
+      const draftCanvas = document.getElementById('draftCanvas');
+      const draftCtx = draftCanvas.getContext('2d');
       const canvasContainer = document.getElementById('canvasContainer');
       const lengthBadge = document.getElementById('lengthBadge');
       const thicknessSlider = document.getElementById('thicknessSlider');
@@ -336,6 +427,7 @@
       let viewH = 0;
 
       let isDrawing = false;
+      let hasStartedFirstStroke = false;
       let rawPoints = [];
       let cats = [];
       let fleeingCats = [];
@@ -348,8 +440,10 @@
       let strokeWidth = 3.8;
       thicknessSlider.value = String(strokeWidth);
 
+      // 太さスライダーに応じて線の太さだけでなく猫全体の大きさも大きく変化させる
       function getScaleRatio(sw = strokeWidth) {
-        return 0.84 + ((sw - 2.5) / 4.5) * 0.34;
+        const t = Math.max(0, Math.min(1, (sw - 2.5) / 4.5));
+        return 0.52 + t * 1.15;
       }
 
       function getBodyRadius(w = viewW, h = viewH, sw = strokeWidth) {
@@ -568,7 +662,9 @@
       function updatePatternButtonsUI(activeId) {
         patternBtns.forEach(btn => {
           const isMatch = btn.dataset.pattern === activeId;
-          btn.className = isMatch ? 'pattern-btn pattern-btn-active' : 'pattern-btn pattern-btn-inactive';
+          btn.className = isMatch
+            ? `pattern-btn pat-${btn.dataset.pattern} pattern-btn-active`
+            : `pattern-btn pat-${btn.dataset.pattern} pattern-btn-inactive`;
         });
       }
 
@@ -578,11 +674,15 @@
 
         viewW = rect.width;
         viewH = rect.height;
-        dpr = Math.max(1, window.devicePixelRatio || 1);
+        dpr = Math.min(1.75, Math.max(1, window.devicePixelRatio || 1));
 
         canvas.width = Math.round(viewW * dpr);
         canvas.height = Math.round(viewH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        draftCanvas.width = canvas.width;
+        draftCanvas.height = canvas.height;
+        draftCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         if (cats.length > 0) {
           for (let i = 0; i < cats.length; i++) {
@@ -593,6 +693,8 @@
                 y: p.ny * viewH
               }));
               cat.spine = buildSmoothSpine(scaledPts);
+              cat.bodyGeom = null;
+              cat.spriteCache = null;
             }
           }
           updateLengthBadge();
@@ -606,11 +708,13 @@
         ro.observe(canvasContainer);
       }
       window.addEventListener('resize', syncCanvasSize);
+      window.addEventListener('load', syncCanvasSize);
 
       // -------------------------------------------------------------
-      // 0. 初期・白紙状態のうすい点線ぐるぐる見本ガイド（保存時は非表示）
+      // 0. 初期状態のうすい点線ぐるぐる見本ガイド（1本目を描き始めるまで表示）
       // -------------------------------------------------------------
       function drawDottedLoopGuide() {
+        if (viewW < 10 || viewH < 10) return;
         const w = viewW;
         const h = viewH;
         const cx = w * 0.50;
@@ -686,33 +790,34 @@
       }
 
       // -------------------------------------------------------------
-      // 1. 描いている最中の超軽量1本線描画（しろねこ・ミケも濃いインクで視認性確保）
+      // 1. 描いている最中の超軽量1本線描画（専用サブキャンバスに差分描画）
       // -------------------------------------------------------------
-      function drawRawDraftLine(points) {
-        if (points.length === 0) return;
+      function renderDraftLayer() {
+        draftCtx.clearRect(0, 0, viewW, viewH);
+        if (!isDrawing || rawPoints.length === 0) return;
 
         const theme = getPatternTheme(currentPattern);
-        ctx.save();
-        ctx.strokeStyle = (theme.id === 'white' || theme.id === 'calico') ? DRAFT_INK : theme.baseColor;
-        ctx.lineWidth = strokeWidth;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        draftCtx.save();
+        draftCtx.strokeStyle = (theme.id === 'white' || theme.id === 'calico') ? DRAFT_INK : theme.baseColor;
+        draftCtx.lineWidth = strokeWidth;
+        draftCtx.lineCap = 'round';
+        draftCtx.lineJoin = 'round';
 
-        ctx.beginPath();
-        ctx.moveTo(points[0].x, points[0].y);
-        if (points.length === 1) {
-          ctx.lineTo(points[0].x + 0.1, points[0].y + 0.1);
+        draftCtx.beginPath();
+        draftCtx.moveTo(rawPoints[0].x, rawPoints[0].y);
+        if (rawPoints.length === 1) {
+          draftCtx.lineTo(rawPoints[0].x + 0.1, rawPoints[0].y + 0.1);
         } else {
-          for (let i = 1; i < points.length - 1; i++) {
-            const mx = (points[i].x + points[i + 1].x) * 0.5;
-            const my = (points[i].y + points[i + 1].y) * 0.5;
-            ctx.quadraticCurveTo(points[i].x, points[i].y, mx, my);
+          for (let i = 1; i < rawPoints.length - 1; i++) {
+            const mx = (rawPoints[i].x + rawPoints[i + 1].x) * 0.5;
+            const my = (rawPoints[i].y + rawPoints[i + 1].y) * 0.5;
+            draftCtx.quadraticCurveTo(rawPoints[i].x, rawPoints[i].y, mx, my);
           }
-          const last = points[points.length - 1];
-          ctx.lineTo(last.x, last.y);
+          const last = rawPoints[rawPoints.length - 1];
+          draftCtx.lineTo(last.x, last.y);
         }
-        ctx.stroke();
-        ctx.restore();
+        draftCtx.stroke();
+        draftCtx.restore();
       }
 
       // -------------------------------------------------------------
@@ -755,7 +860,6 @@
           ];
         }
 
-        // 鋭角（急な折り返し頂点）を事前に面取りして極端な尖りを緩和
         if (filtered.length >= 3) {
           const softened = [filtered[0]];
           for (let i = 1; i < filtered.length - 1; i++) {
@@ -783,7 +887,6 @@
           filtered = softened;
         }
 
-        // Chaikinコーナーカット（5回反復で滑らかな曲線中心線）
         let smooth = filtered;
         for (let iter = 0; iter < 5; iter++) {
           const next = [smooth[0]];
@@ -818,7 +921,7 @@
           totalLen = 32;
         }
 
-        const step = 3.0;
+        const step = 3.5;
         const count = Math.max(10, Math.ceil(totalLen / step));
         const resampled = [];
         let segIdx = 0;
@@ -846,7 +949,6 @@
           });
         }
 
-        // ガウシアン平滑化パス（端点を固定して曲率の急変を除去）
         for (let pass = 0; pass < 3; pass++) {
           const copy = resampled.map(p => ({ x: p.x, y: p.y }));
           for (let i = 2; i < resampled.length - 2; i++) {
@@ -855,7 +957,6 @@
           }
         }
 
-        // 距離を再計算
         let newTotal = 0;
         resampled[0].dist = 0;
         for (let i = 1; i < resampled.length; i++) {
@@ -912,7 +1013,7 @@
         const tailStartY = endPt.y + Math.sin(endAng) * (bodyR * 0.65);
 
         const s = bodyR / 24;
-        const tailW = Math.max(8.5, 10.8 * s);
+        const tailW = Math.max(8.5 * s, 10.8 * s);
         const halfT = tailW * 0.5;
 
         const dirSign = Math.cos(endAng) >= -0.25 ? 1 : -1;
@@ -924,7 +1025,7 @@
         const tipX = tailStartX - (18 * dirSign) * s;
         const tipY = tailStartY + 86 * s;
 
-        const steps = 22;
+        const steps = 18;
         const centerPts = [];
         for (let i = 0; i <= steps; i++) {
           const t = i / steps;
@@ -1010,7 +1111,7 @@
         } else if (theme.id === 'calico') {
           if (rand() > 0.25) {
             targetCtx.fillStyle = theme.patchA;
-            traceOrganicBlob(targetCtx, centerPts[9].x, centerPts[9].y, halfT * 2.0, halfT * 1.7, 0.4, seed + 13, 0.35);
+            traceOrganicBlob(targetCtx, centerPts[8].x, centerPts[8].y, halfT * 2.0, halfT * 1.7, 0.4, seed + 13, 0.35);
             targetCtx.fill();
           }
           if (rand() > 0.3) {
@@ -1052,9 +1153,9 @@
       }
 
       // -------------------------------------------------------------
-      // 4. 後ろ足（2本：お尻側に寄せ、両方とも胴体の後ろレイヤーで描画）
+      // 4. 後ろ足（2本：逃走中はバタバタ走るスイング角度を適用）
       // -------------------------------------------------------------
-      function drawReferenceHindLeg(targetCtx, spine, bodyR, strokeW, theme, seed, isFarSide = false, runPhase = 0) {
+      function drawReferenceHindLeg(targetCtx, spine, bodyR, strokeW, theme, seed, isFarSide = false, runSwing = 0) {
         const n = spine.length;
         const baseIdx = Math.max(0, n - 3);
         const legIdx = isFarSide ? Math.max(0, baseIdx - 2) : baseIdx;
@@ -1075,9 +1176,8 @@
 
         targetCtx.save();
         targetCtx.translate(attachX, attachY);
-        if (runPhase !== 0) {
-          const swing = Math.sin(runPhase + (isFarSide ? Math.PI * 0.85 : 0)) * 0.52;
-          targetCtx.rotate(swing);
+        if (runSwing !== 0) {
+          targetCtx.rotate(runSwing);
         }
         targetCtx.scale(s * faceDir * (isFarSide ? 0.94 : 1), s * (isFarSide ? 0.94 : 1));
 
@@ -1139,9 +1239,9 @@
       }
 
       // -------------------------------------------------------------
-      // 5. 前足（2本：向こう側は胴体の後ろレイヤー、手前側は胴体の前レイヤー）
+      // 5. 前足（2本：逃走中はバタバタ走るスイング角度を適用）
       // -------------------------------------------------------------
-      function drawReferenceFrontLeg(targetCtx, spine, bodyR, strokeW, theme, seed, isFarSide = false, runPhase = 0) {
+      function drawReferenceFrontLeg(targetCtx, spine, bodyR, strokeW, theme, seed, isFarSide = false, runSwing = 0) {
         const n = spine.length;
         const baseIdx = Math.min(n - 1, 5);
         const legIdx = isFarSide ? Math.max(0, baseIdx - 2) : baseIdx;
@@ -1162,9 +1262,8 @@
 
         targetCtx.save();
         targetCtx.translate(attachX, attachY);
-        if (runPhase !== 0) {
-          const swing = Math.sin(runPhase + (isFarSide ? 0 : Math.PI * 0.85)) * 0.58;
-          targetCtx.rotate(swing);
+        if (runSwing !== 0) {
+          targetCtx.rotate(runSwing);
         }
         targetCtx.scale(s * faceDir * (isFarSide ? 0.94 : 1), s * (isFarSide ? 0.94 : 1));
 
@@ -1226,19 +1325,19 @@
       }
 
       // -------------------------------------------------------------
-      // 6. 自己交差のみを検出して連続ポリゴンで描画するシームレス胴体
+      // 6. 自己交差のみを検出して連続ポリゴンで描画するシームレス胴体（ジオメトリメモ化対応）
       // -------------------------------------------------------------
       function findTrueIntersectionSplitIndices(spine, bodyR) {
         const n = spine.length;
         if (n < 20) return [];
 
-        const minSep = Math.max(12, Math.ceil((bodyR * 2.4) / 3.0));
+        const minSep = Math.max(12, Math.ceil((bodyR * 2.4) / 3.5));
         const threshold = bodyR * 1.45;
         const thresholdSq = threshold * threshold;
 
         const crossings = [];
-        for (let i = 0; i < n - minSep; i++) {
-          for (let j = i + minSep; j < n; j++) {
+        for (let i = 0; i < n - minSep; i += 2) {
+          for (let j = i + minSep; j < n; j += 2) {
             const dx = spine[i].x - spine[j].x;
             const dy = spine[i].y - spine[j].y;
             const dSq = dx * dx + dy * dy;
@@ -1251,7 +1350,7 @@
         if (crossings.length === 0) return [];
 
         const clusters = [];
-        const clusterSpan = Math.max(10, Math.ceil((bodyR * 2.0) / 3.0));
+        const clusterSpan = Math.max(10, Math.ceil((bodyR * 2.0) / 3.5));
         for (let k = 0; k < crossings.length; k++) {
           const c = crossings[k];
           let merged = false;
@@ -1290,12 +1389,11 @@
         return uniqueSplits;
       }
 
-      // 急カーブ内側輪郭の逆行（ボウタイ現象）を検出して滑らかに展開するヘルパー
       function untangleEdgeLoop(edgePts, spine) {
         const n = edgePts.length;
         if (n < 5) return;
 
-        for (let iter = 0; iter < 5; iter++) {
+        for (let iter = 0; iter < 4; iter++) {
           let adjusted = false;
           for (let i = 1; i < n - 1; i++) {
             const tx = spine[i + 1].x - spine[i - 1].x;
@@ -1323,7 +1421,6 @@
         }
       }
 
-      // 点列を中点二次ベジェ曲線で滑らかになぞるヘルパー
       function traceSmoothChain(targetCtx, pts, startIdx, endIdx, reverse = false) {
         if (!reverse) {
           if (endIdx <= startIdx) return;
@@ -1348,14 +1445,11 @@
         }
       }
 
-      function drawContinuousRibbonBody(targetCtx, spine, bodyR, strokeW, theme, seed) {
+      function computeBodyGeometry(spine, bodyR, theme, seed, customSplitIndices = null) {
         const n = spine.length;
-        if (n < 2) return;
-
         const totalLen = spine[n - 1].totalLen;
         const rand = seededRand(seed);
         const dSign = spine[0].dorsalSign;
-        const vSign = -dSign;
 
         const leftPts = new Array(n);
         const rightPts = new Array(n);
@@ -1425,7 +1519,6 @@
         untangleEdgeLoop(leftPts, spine);
         untangleEdgeLoop(rightPts, spine);
 
-        // ミケ用の有機的な雲・地図形パッチ
         const patches = [];
         if (theme.id === 'calico') {
           const patchSpacing = bodyR * 2.8;
@@ -1462,7 +1555,6 @@
           }
         }
 
-        // トラ縞
         const stripes = [];
         if (isTabbyTheme(theme)) {
           const stripePitch = Math.max(12, bodyR * 0.72);
@@ -1476,7 +1568,7 @@
 
             let sIdx, px, py, pang, pnx, pny, pr;
             if (targetD <= totalLen) {
-              sIdx = Math.min(n - 1, Math.max(0, Math.round(targetD / 3.0)));
+              sIdx = Math.min(n - 1, Math.max(0, Math.round((targetD / totalLen) * (n - 1))));
               const pt = spine[sIdx];
               px = pt.x;
               py = pt.y;
@@ -1511,14 +1603,9 @@
           }
         }
 
-        function traceRearCap(lastIdx) {
-          const c = spine[lastIdx];
-          const r = radii[lastIdx];
-          const ang = c.ang;
-          targetCtx.arc(c.x, c.y, r, ang - Math.PI * 0.5, ang + Math.PI * 0.5, false);
-        }
-
-        const splitIndices = findTrueIntersectionSplitIndices(spine, bodyR);
+        const splitIndices = customSplitIndices !== null
+          ? customSplitIndices
+          : findTrueIntersectionSplitIndices(spine, bodyR);
         const boundaries = [0, ...splitIndices, n - 1];
         const segments = [];
         for (let b = boundaries.length - 2; b >= 0; b--) {
@@ -1526,6 +1613,25 @@
           const endIdx = boundaries[b + 1];
           const isRearMost = endIdx === n - 1;
           segments.push({ startIdx, endIdx, isRearMost });
+        }
+
+        return { leftPts, rightPts, radii, patches, stripes, segments, splitIndices };
+      }
+
+      function drawContinuousRibbonBody(targetCtx, spine, bodyR, strokeW, theme, seed, cachedGeom = null, customSplitIndices = null) {
+        const n = spine.length;
+        if (n < 2) return;
+
+        const geom = cachedGeom || computeBodyGeometry(spine, bodyR, theme, seed, customSplitIndices);
+        const { leftPts, rightPts, radii, patches, stripes, segments } = geom;
+        const dSign = spine[0].dorsalSign;
+        const vSign = -dSign;
+
+        function traceRearCap(lastIdx) {
+          const c = spine[lastIdx];
+          const r = radii[lastIdx];
+          const ang = c.ang;
+          targetCtx.arc(c.x, c.y, r, ang - Math.PI * 0.5, ang + Math.PI * 0.5, false);
         }
 
         for (let s = 0; s < segments.length; s++) {
@@ -1548,12 +1654,10 @@
             targetCtx.closePath();
           }
 
-          // 1. ベース塗りつぶし
           traceSegmentPolygon();
           targetCtx.fillStyle = theme.baseColor;
           targetCtx.fill();
 
-          // 2. 柄・マントル層
           if (theme.id !== 'white' && theme.id !== 'black') {
             targetCtx.save();
             traceSegmentPolygon();
@@ -1705,7 +1809,6 @@
             targetCtx.restore();
           }
 
-          // 3. 外周輪郭線
           targetCtx.strokeStyle = theme.inkColor;
           targetCtx.lineWidth = strokeW;
           targetCtx.lineCap = 'round';
@@ -1732,7 +1835,7 @@
       }
 
       // -------------------------------------------------------------
-      // 7. お顔
+      // 7. お顔（ヒゲなし・平らめおでこ・左右非対称耳・左右反転対称の縦瞳孔目・鼻にぴったりつく「人」の字口元）
       // -------------------------------------------------------------
       function drawMirroredEye(targetCtx, unscaledStroke, theme, blinkAmount = 0) {
         targetCtx.save();
@@ -1934,41 +2037,308 @@
       }
 
       // -------------------------------------------------------------
-      // 猫1匹＆全猫の統合レンダリング（奥側の手足＆後ろ脚2本は胴体の後ろレイヤー）
+      // 猫1匹＆全猫の統合レンダリング（極小バウンディングボックス切り抜きキャッシュ対応）
       // -------------------------------------------------------------
-      function renderSingleCatTo(targetCtx, cat, targetW, targetH, blinkAmount = 0, runPhase = 0) {
+      function getOrCreateBodyGeom(cat, targetW, targetH) {
+        if (!cat.bodyGeom) {
+          const theme = getPatternTheme(cat.pattern);
+          const bodyR = getBodyRadius(targetW, targetH, cat.strokeWidth);
+          cat.bodyGeom = computeBodyGeometry(cat.spine, bodyR, theme, cat.seed);
+        }
+        return cat.bodyGeom;
+      }
+
+      function renderSingleCatTo(targetCtx, cat, targetW, targetH, blinkAmount = 0, runPhase = 0, customGeom = null) {
         if (!cat || !cat.spine || cat.spine.length < 2) return;
 
         const theme = getPatternTheme(cat.pattern);
         const sw = cat.strokeWidth;
         const seed = cat.seed;
         const bodyR = getBodyRadius(targetW, targetH, sw);
+        const geom = customGeom || getOrCreateBodyGeom(cat, targetW, targetH);
+
+        const frontNearSwing = runPhase !== 0 ? Math.sin(runPhase) * 0.58 : 0;
+        const frontFarSwing = runPhase !== 0 ? -Math.sin(runPhase) * 0.58 : 0;
+        const hindNearSwing = runPhase !== 0 ? -Math.sin(runPhase) * 0.62 : 0;
+        const hindFarSwing = runPhase !== 0 ? Math.sin(runPhase) * 0.62 : 0;
 
         drawReferenceTail(targetCtx, cat.spine, bodyR, sw, theme, seed);
-        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, true, runPhase);
-        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, false, runPhase);
-        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, true, runPhase);
-        drawContinuousRibbonBody(targetCtx, cat.spine, bodyR, sw, theme, seed);
-        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, false, runPhase);
+        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, true, hindFarSwing);
+        drawReferenceHindLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, false, hindNearSwing);
+        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, true, frontFarSwing);
+        drawContinuousRibbonBody(targetCtx, cat.spine, bodyR, sw, theme, seed, geom);
+        drawReferenceFrontLeg(targetCtx, cat.spine, bodyR, sw, theme, seed, false, frontNearSwing);
         drawReferenceHead(targetCtx, cat.spine, bodyR, sw, theme, seed, blinkAmount);
+      }
+
+      // 猫1匹を「実際に描画される最小領域（バウンディングボックス）」だけの極小スプライト画像にキャッシュ
+      function getCatSpriteCache(cat) {
+        if (cat.spriteCache) return cat.spriteCache;
+        if (viewW < 10 || viewH < 10 || !cat.spine || cat.spine.length < 2) return null;
+
+        const bodyR = getBodyRadius(viewW, viewH, cat.strokeWidth);
+        const margin = bodyR * 4.5 + 24;
+
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (let i = 0; i < cat.spine.length; i++) {
+          const p = cat.spine[i];
+          if (p.x < minX) minX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y > maxY) maxY = p.y;
+        }
+
+        const boxX = Math.max(0, Math.floor(minX - margin));
+        const boxY = Math.max(0, Math.floor(minY - margin));
+        const boxRight = Math.min(viewW, Math.ceil(maxX + margin));
+        const boxBottom = Math.min(viewH, Math.ceil(maxY + margin));
+        const boxW = Math.max(4, boxRight - boxX);
+        const boxH = Math.max(4, boxBottom - boxY);
+
+        const openCanvas = document.createElement('canvas');
+        openCanvas.width = Math.round(boxW * dpr);
+        openCanvas.height = Math.round(boxH * dpr);
+        const oCtx = openCanvas.getContext('2d');
+        oCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        oCtx.translate(-boxX, -boxY);
+        renderSingleCatTo(oCtx, cat, viewW, viewH, 0, 0);
+
+        const blinkCanvas = document.createElement('canvas');
+        blinkCanvas.width = Math.round(boxW * dpr);
+        blinkCanvas.height = Math.round(boxH * dpr);
+        const bCtx = blinkCanvas.getContext('2d');
+        bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bCtx.translate(-boxX, -boxY);
+        renderSingleCatTo(bCtx, cat, viewW, viewH, 1, 0);
+
+        cat.spriteCache = { openCanvas, blinkCanvas, x: boxX, y: boxY, w: boxW, h: boxH };
+        return cat.spriteCache;
+      }
+
+      // -------------------------------------------------------------
+      // 逃走アニメーション（自分の胴体の軌跡をたどって頭側の方向へ走り抜ける）
+      // -------------------------------------------------------------
+      function triggerCatFlee(cat, delaySec = 0) {
+        if (!cat || !cat.spine || cat.spine.length < 2) return;
+
+        // 逃走開始時に静止用スプライトキャッシュを解放してメモリ節約
+        cat.spriteCache = null;
+
+        const baseSpine = cat.spine;
+        const n = baseSpine.length;
+
+        const stepDists = new Array(n);
+        stepDists[0] = 0;
+        for (let i = 1; i < n; i++) {
+          stepDists[i] = stepDists[i - 1] + Math.hypot(baseSpine[i].x - baseSpine[i - 1].x, baseSpine[i].y - baseSpine[i - 1].y);
+        }
+        const totalArcLen = stepDists[n - 1];
+
+        let headDirX = baseSpine[0].x - baseSpine[1].x;
+        let headDirY = baseSpine[0].y - baseSpine[1].y;
+        const hLen = Math.hypot(headDirX, headDirY);
+        if (hLen > 0.001) {
+          headDirX /= hLen;
+          headDirY /= hLen;
+        } else {
+          headDirX = -Math.cos(baseSpine[0].ang);
+          headDirY = -Math.sin(baseSpine[0].ang);
+        }
+
+        const headAng = Math.atan2(headDirY, headDirX);
+        const headNx = -Math.sin(headAng);
+        const headNy = Math.cos(headAng);
+        const dorsalDot = headNx * baseSpine[0].nx + headNy * baseSpine[0].ny;
+        const headDorsalSign = dorsalDot >= 0 ? baseSpine[0].dorsalSign : -baseSpine[0].dorsalSign;
+
+        const origGeom = cat.bodyGeom || getOrCreateBodyGeom(cat, viewW, viewH);
+        const origSplitDists = (origGeom && origGeom.splitIndices)
+          ? origGeom.splitIndices.map(idx => stepDists[Math.min(n - 1, Math.max(0, idx))])
+          : [];
+
+        const headX = baseSpine[0].x;
+        const headY = baseSpine[0].y;
+        const bodyR = getBodyRadius(viewW, viewH, cat.strokeWidth);
+
+        const corners = [
+          { x: -180, y: -180 },
+          { x: viewW + 180, y: -180 },
+          { x: -180, y: viewH + 180 },
+          { x: viewW + 180, y: viewH + 180 }
+        ];
+        let maxForwardDist = Math.hypot(viewW, viewH) * 0.65;
+        for (let c = 0; c < corners.length; c++) {
+          const proj = (corners[c].x - headX) * headDirX + (corners[c].y - headY) * headDirY;
+          if (proj > maxForwardDist) maxForwardDist = proj;
+        }
+        const totalEscapeDist = totalArcLen + maxForwardDist + bodyR * 5.5;
+
+        fleeingCats.push({
+          cat,
+          baseSpine,
+          stepDists,
+          totalArcLen,
+          origSplitDists,
+          headDirX,
+          headDirY,
+          headAng,
+          headNx,
+          headNy,
+          headDorsalSign,
+          travelDist: 0,
+          totalEscapeDist,
+          delay: delaySec,
+          runPhase: Math.random() * Math.PI * 2,
+          speed: 780 + Math.random() * 140
+        });
+      }
+
+      function samplePathAtDistance(f, u) {
+        const { baseSpine, stepDists, totalArcLen, headDirX, headDirY, headAng, headNx, headNy, headDorsalSign } = f;
+        const n = baseSpine.length;
+
+        if (u <= 0) {
+          const ahead = -u;
+          return {
+            x: baseSpine[0].x + headDirX * ahead,
+            y: baseSpine[0].y + headDirY * ahead,
+            ang: headAng + Math.PI,
+            nx: headNx,
+            ny: headNy,
+            dorsalSign: headDorsalSign
+          };
+        }
+
+        if (u >= totalArcLen) {
+          const pastTail = u - totalArcLen;
+          const tail = baseSpine[n - 1];
+          return {
+            x: tail.x + Math.cos(tail.ang) * pastTail,
+            y: tail.y + Math.sin(tail.ang) * pastTail,
+            ang: tail.ang,
+            nx: tail.nx,
+            ny: tail.ny,
+            dorsalSign: tail.dorsalSign
+          };
+        }
+
+        let lo = 0;
+        let hi = n - 1;
+        while (hi - lo > 1) {
+          const mid = (lo + hi) >> 1;
+          if (stepDists[mid] <= u) lo = mid;
+          else hi = mid;
+        }
+        const span = stepDists[hi] - stepDists[lo];
+        const t = span > 0 ? (u - stepDists[lo]) / span : 0;
+        const a = baseSpine[lo];
+        const b = baseSpine[hi];
+
+        const ang = Math.atan2(b.y - a.y, b.x - a.x);
+        return {
+          x: a.x + (b.x - a.x) * t,
+          y: a.y + (b.y - a.y) * t,
+          ang,
+          nx: -Math.sin(ang),
+          ny: Math.cos(ang),
+          dorsalSign: a.dorsalSign
+        };
+      }
+
+      function buildAdvancingSpine(f, bounceY) {
+        const { baseSpine, stepDists, totalArcLen, travelDist } = f;
+        const n = baseSpine.length;
+
+        // 逃走中は頂点を適度に間引いて軽量化しつつ滑らかに進める
+        const stride = n > 60 ? 2 : 1;
+        const outCount = Math.max(8, Math.floor((n - 1) / stride) + 1);
+        const advanced = new Array(outCount);
+
+        for (let k = 0; k < outCount; k++) {
+          const srcIdx = Math.min(n - 1, k * stride);
+          const u = stepDists[srcIdx] - travelDist;
+          const pt = samplePathAtDistance(f, u);
+          advanced[k] = {
+            x: pt.x,
+            y: pt.y + bounceY,
+            dist: stepDists[srcIdx],
+            totalLen: totalArcLen,
+            ang: pt.ang,
+            nx: pt.nx,
+            ny: pt.ny,
+            dorsalSign: pt.dorsalSign
+          };
+        }
+
+        for (let pass = 0; pass < 2; pass++) {
+          for (let i = 1; i < outCount - 1; i++) {
+            const px = advanced[i - 1].x * 0.22 + advanced[i].x * 0.56 + advanced[i + 1].x * 0.22;
+            const py = advanced[i - 1].y * 0.22 + advanced[i].y * 0.56 + advanced[i + 1].y * 0.22;
+            advanced[i].x = px;
+            advanced[i].y = py;
+          }
+        }
+
+        const win = 2;
+        for (let i = 0; i < outCount; i++) {
+          const i0 = Math.max(0, i - win);
+          const i1 = Math.min(outCount - 1, i + win);
+          const dx = advanced[i1].x - advanced[i0].x;
+          const dy = advanced[i1].y - advanced[i0].y;
+          if (dx * dx + dy * dy > 0.0001) {
+            const ang = Math.atan2(dy, dx);
+            advanced[i].ang = ang;
+            advanced[i].nx = -Math.sin(ang);
+            advanced[i].ny = Math.cos(ang);
+          }
+        }
+
+        return advanced;
+      }
+
+      function renderFleeingCatsTo(targetCtx, targetW, targetH) {
+        for (let i = 0; i < fleeingCats.length; i++) {
+          const f = fleeingCats[i];
+          if (f.delay > 0) {
+            renderSingleCatTo(targetCtx, f.cat, targetW, targetH, 0, 0);
+            continue;
+          }
+
+          const bounceY = -Math.abs(Math.sin(f.runPhase)) * 5.0;
+          const advancedSpine = buildAdvancingSpine(f, bounceY);
+          const tempCat = {
+            spine: advancedSpine,
+            pattern: f.cat.pattern,
+            seed: f.cat.seed,
+            strokeWidth: f.cat.strokeWidth
+          };
+
+          const m = advancedSpine.length;
+          const shiftedSplits = [];
+          const origDists = f.origSplitDists || [];
+          for (let s = 0; s < origDists.length; s++) {
+            const newDist = origDists[s] + f.travelDist;
+            if (newDist > 14 && newDist < f.totalArcLen - 16) {
+              const splitIdx = Math.round((newDist / f.totalArcLen) * (m - 1));
+              if (splitIdx > 3 && splitIdx < m - 4) {
+                if (shiftedSplits.length === 0 || splitIdx - shiftedSplits[shiftedSplits.length - 1] > 4) {
+                  shiftedSplits.push(splitIdx);
+                }
+              }
+            }
+          }
+
+          const theme = getPatternTheme(tempCat.pattern);
+          const bodyR = getBodyRadius(targetW, targetH, tempCat.strokeWidth);
+          const smoothGeom = computeBodyGeometry(advancedSpine, bodyR, theme, tempCat.seed, shiftedSplits);
+          renderSingleCatTo(targetCtx, tempCat, targetW, targetH, 0, f.runPhase, smoothGeom);
+        }
       }
 
       function renderAllCatsTo(targetCtx, targetW, targetH, animateBlink = false) {
         for (let i = 0; i < cats.length; i++) {
           const blinkAmount = animateBlink ? (cats[i].blinkAmount || 0) : 0;
           renderSingleCatTo(targetCtx, cats[i], targetW, targetH, blinkAmount, 0);
-        }
-      }
-
-      // 逃走中の猫を描画（頭側の胴体の方向に向かってレールをたどりながらダッシュ）
-      function renderFleeingCatsTo(targetCtx, targetW, targetH) {
-        for (let i = 0; i < fleeingCats.length; i++) {
-          const fc = fleeingCats[i];
-          const bounceY = -Math.abs(Math.sin(fc.runPhase * 0.5)) * 6;
-          targetCtx.save();
-          targetCtx.translate(0, bounceY);
-          renderSingleCatTo(targetCtx, fc.cat, targetW, targetH, 0, fc.runPhase);
-          targetCtx.restore();
         }
       }
 
@@ -1989,146 +2359,49 @@
       }
 
       function redraw() {
+        if (viewW < 10 || viewH < 10) {
+          const rect = canvasContainer.getBoundingClientRect();
+          if (rect.width >= 10 && rect.height >= 10) {
+            syncCanvasSize();
+            return;
+          }
+        }
         ctx.clearRect(0, 0, viewW, viewH);
 
-        if (cats.length === 0 && fleeingCats.length === 0 && !isDrawing) {
+        // 最初の1本目を描き始める前の初期状態のみ見本点線を表示
+        if (!hasStartedFirstStroke && cats.length === 0 && fleeingCats.length === 0 && !isDrawing) {
           drawDottedLoopGuide();
           return;
         }
 
+        // 描いた順番通りのレイヤーで猫を描画（瞬き時もレイヤー順を維持し、最小範囲キャッシュを高速コピー）
+        for (let i = 0; i < cats.length; i++) {
+          const cat = cats[i];
+          const isBlinking = (cat.blinkAmount || 0) > 0.55;
+          const sprite = getCatSpriteCache(cat);
+          if (sprite) {
+            const srcImg = isBlinking ? sprite.blinkCanvas : sprite.openCanvas;
+            ctx.drawImage(srcImg, sprite.x, sprite.y, sprite.w, sprite.h);
+          } else {
+            renderSingleCatTo(ctx, cat, viewW, viewH, cat.blinkAmount || 0, 0);
+          }
+        }
+
+        // 逃走中の猫は最前面レイヤーで描画
         if (fleeingCats.length > 0) {
           renderFleeingCatsTo(ctx, viewW, viewH);
         }
-
-        if (cats.length > 0) {
-          renderAllCatsTo(ctx, viewW, viewH, true);
-        }
-
-        if (isDrawing) {
-          drawRawDraftLine(rawPoints);
-        }
-      }
-
-      // -------------------------------------------------------------
-      // 猫を頭側の胴体の方向に向かって走らせて逃がすヘルパー
-      // -------------------------------------------------------------
-      function triggerCatFlee(cat, delay = 0) {
-        if (!cat || !cat.spine || cat.spine.length < 2) return;
-
-        // 頭側の進行方向（spine[1] -> spine[0] の向き）を取得
-        const p0 = cat.spine[0];
-        const p1 = cat.spine[1];
-        let dirX = p0.x - p1.x;
-        let dirY = p0.y - p1.y;
-        const len = Math.hypot(dirX, dirY);
-        if (len > 0.001) {
-          dirX /= len;
-          dirY /= len;
-        } else {
-          dirX = -Math.cos(p0.ang);
-          dirY = -Math.sin(p0.ang);
-        }
-
-        const exitDist = Math.hypot(viewW, viewH) + 220;
-
-        fleeingCats.push({
-          cat,
-          dirX,
-          dirY,
-          traveled: 0,
-          maxDist: exitDist,
-          speed: 0,
-          runPhase: 0.01,
-          delay
-        });
       }
 
       // -------------------------------------------------------------
       // 瞬き＆逃走アニメーションループ
       // -------------------------------------------------------------
       let lastAnimTime = performance.now();
-      function updateBlinkLoop(now) {
+      function updateAnimLoop(now) {
         const dt = Math.min(0.1, (now - lastAnimTime) / 1000);
         lastAnimTime = now;
 
         let needsRedraw = false;
-
-        // 逃走中の猫の移動（描いた胴体の軌跡を頭方向へたどり、そのまま頭向きに直進して画面外へ）
-        if (fleeingCats.length > 0) {
-          for (let i = fleeingCats.length - 1; i >= 0; i--) {
-            const fc = fleeingCats[i];
-            if (fc.delay > 0) {
-              fc.delay -= dt;
-              continue;
-            }
-            fc.speed = Math.min(2500, fc.speed + 3800 * dt);
-            const stepMove = Math.max(460, fc.speed) * dt;
-            fc.traveled += stepMove;
-            fc.runPhase += dt * 36;
-
-            const sp = fc.cat.spine;
-            const n = sp.length;
-            const totalLen = sp[n - 1].totalLen;
-            const stepPx = 3.0;
-            const shiftPts = Math.max(1, Math.round(stepMove / stepPx));
-
-            const basePoints = sp.map(p => ({ x: p.x, y: p.y }));
-            const nextPoints = new Array(n);
-
-            for (let k = 0; k < n; k++) {
-              const targetIdx = k - shiftPts;
-              if (targetIdx >= 0) {
-                nextPoints[k] = { x: basePoints[targetIdx].x, y: basePoints[targetIdx].y };
-              } else {
-                const extraDist = -targetIdx * stepPx;
-                nextPoints[k] = {
-                  x: basePoints[0].x + fc.dirX * extraDist,
-                  y: basePoints[0].y + fc.dirY * extraDist
-                };
-              }
-            }
-
-            const preservedDorsalSign = sp[0].dorsalSign;
-            let accDist = 0;
-            for (let k = 0; k < n; k++) {
-              if (k > 0) {
-                accDist += Math.hypot(nextPoints[k].x - nextPoints[k - 1].x, nextPoints[k].y - nextPoints[k - 1].y);
-              }
-              const i0 = Math.max(0, k - 3);
-              const i1 = Math.min(n - 1, k + 3);
-              const dx = nextPoints[i1].x - nextPoints[i0].x;
-              const dy = nextPoints[i1].y - nextPoints[i0].y;
-              const ang = Math.atan2(dy, dx);
-              sp[k].x = nextPoints[k].x;
-              sp[k].y = nextPoints[k].y;
-              sp[k].dist = accDist;
-              sp[k].totalLen = totalLen;
-              sp[k].ang = ang;
-              sp[k].nx = -Math.sin(ang);
-              sp[k].ny = Math.cos(ang);
-              sp[k].dorsalSign = preservedDorsalSign;
-            }
-
-            const margin = 180;
-            let allOut = true;
-            for (let k = 0; k < n; k += 3) {
-              if (
-                sp[k].x >= -margin &&
-                sp[k].x <= viewW + margin &&
-                sp[k].y >= -margin &&
-                sp[k].y <= viewH + margin
-              ) {
-                allOut = false;
-                break;
-              }
-            }
-
-            if (allOut || fc.traveled >= fc.maxDist + totalLen) {
-              fleeingCats.splice(i, 1);
-            }
-          }
-          needsRedraw = true;
-        }
 
         for (let i = 0; i < cats.length; i++) {
           const cat = cats[i];
@@ -2140,6 +2413,7 @@
           }
 
           if (cat.blinkPhase > 0) {
+            const prevClosed = cat.blinkAmount > 0.55;
             cat.blinkPhase += dt / 0.18;
             if (cat.blinkPhase >= 1) {
               cat.blinkPhase = 0;
@@ -2153,24 +2427,46 @@
             } else {
               cat.blinkAmount = Math.sin(cat.blinkPhase * Math.PI);
             }
-            needsRedraw = true;
+            const nowClosed = cat.blinkAmount > 0.55;
+            if (prevClosed !== nowClosed) {
+              needsRedraw = true;
+            }
           } else {
             cat.nextBlinkIn -= dt;
             if (cat.nextBlinkIn <= 0) {
               cat.blinkPhase = 0.001;
               cat.doubleBlink = Math.random() < 0.22;
-              needsRedraw = true;
             }
           }
         }
 
-        if (needsRedraw && !isDrawing) {
+        if (fleeingCats.length > 0) {
+          for (let i = fleeingCats.length - 1; i >= 0; i--) {
+            const f = fleeingCats[i];
+            if (f.delay > 0) {
+              f.delay -= dt;
+              continue;
+            }
+            f.runPhase += dt * 30;
+            f.speed += dt * 950;
+            f.travelDist += f.speed * dt;
+
+            if (f.travelDist > f.totalEscapeDist) {
+              f.cat.bodyGeom = null;
+              f.cat.spriteCache = null;
+              fleeingCats.splice(i, 1);
+            }
+          }
+          needsRedraw = true;
+        }
+
+        if (needsRedraw) {
           redraw();
         }
 
-        requestAnimationFrame(updateBlinkLoop);
+        requestAnimationFrame(updateAnimLoop);
       }
-      requestAnimationFrame(updateBlinkLoop);
+      requestAnimationFrame(updateAnimLoop);
 
       // -------------------------------------------------------------
       // ポインター・タッチ入力処理（複数本重ね描き対応）
@@ -2193,9 +2489,15 @@
           } catch (_) {}
         }
 
+        const wasFirstTime = !hasStartedFirstStroke;
+        hasStartedFirstStroke = true;
         isDrawing = true;
         rawPoints = [getCanvasCoords(e)];
-        redraw();
+
+        if (wasFirstTime) {
+          redraw();
+        }
+        renderDraftLayer();
       }
 
       function handlePointerMove(e) {
@@ -2204,9 +2506,9 @@
 
         const pt = getCanvasCoords(e);
         const last = rawPoints[rawPoints.length - 1];
-        if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.5) {
+        if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= 3.0) {
           rawPoints.push(pt);
-          redraw();
+          renderDraftLayer();
         }
       }
 
@@ -2215,6 +2517,7 @@
         isDrawing = false;
 
         if (rawPoints.length === 0) {
+          renderDraftLayer();
           redraw();
           return;
         }
@@ -2226,18 +2529,23 @@
 
         const spine = buildSmoothSpine(rawPoints);
         rawPoints = [];
+        renderDraftLayer();
 
-        cats.push({
+        const newCat = {
           normalizedStroke,
           spine,
           pattern: currentPattern,
           seed: patternSeed,
           strokeWidth,
+          bodyGeom: null,
+          spriteCache: null,
           nextBlinkIn: 0.9 + Math.random() * 2.4,
           blinkPhase: 0,
           blinkAmount: 0,
           doubleBlink: false
-        });
+        };
+        getCatSpriteCache(newCat);
+        cats.push(newCat);
 
         patternSeed += 31;
 
@@ -2278,6 +2586,7 @@
         if (isDrawing) {
           isDrawing = false;
           rawPoints = [];
+          renderDraftLayer();
           redraw();
           return;
         }
@@ -2292,12 +2601,15 @@
       clearBtn.addEventListener('click', () => {
         isDrawing = false;
         rawPoints = [];
+        renderDraftLayer();
+
         if (cats.length > 0) {
-          const toFlee = cats.slice().reverse();
-          cats = [];
-          for (let i = 0; i < toFlee.length; i++) {
-            triggerCatFlee(toFlee[i], i * 0.06);
+          const count = cats.length;
+          for (let i = count - 1; i >= 0; i--) {
+            const delay = (count - 1 - i) * 0.05;
+            triggerCatFlee(cats[i], delay);
           }
+          cats = [];
         }
         lengthBadge.textContent = '0.0m';
         redraw();
@@ -2332,7 +2644,7 @@
         eCtx.save();
         eCtx.translate(offsetX, offsetY);
         eCtx.scale(scale, scale);
-        renderAllCatsTo(eCtx, safeW, safeH);
+        renderAllCatsTo(eCtx, safeW, safeH, false);
         eCtx.restore();
 
         const dataUrl = exportCanvas.toDataURL('image/png');
@@ -2399,6 +2711,7 @@
       });
 
       syncCanvasSize();
+      requestAnimationFrame(syncCanvasSize);
     })();
   </script>
 </body>
